@@ -128,16 +128,38 @@ alias python=python3
 alias vi=nvim
 alias v="nvim ."
 
-# Show git branch name
+# Show git branch name with status quick line
 force_color_prompt=yes
 color_prompt=yes
 parse_git_branch() {
-  local branch
+  local branch staged=0 unstaged=0 modified=0 untracked=0 x y
   branch=$(git branch 2>/dev/null | sed -n 's/\* //p')
-  [ -n "$branch" ] && echo "($branch)"
+  [ -z "$branch" ] && return
+  while IFS= read -r line; do
+    x="${line:0:1}"
+    y="${line:1:1}"
+    case "$x" in
+      [ADMCR]) ((staged++));;
+    esac
+    case "$y" in
+      D) ((unstaged++));;
+      M) ((modified++));;
+    esac
+    [ "$x$y" = "??" ] && ((untracked++))
+  done < <(git status --porcelain 2>/dev/null)
+  if [ "$staged" -gt 0 ] || [ "$unstaged" -gt 0 ] || [ "$modified" -gt 0 ] || [ "$untracked" -gt 0 ]; then
+    local s="" sep=""
+    [ "$staged" -gt 0 ]    && { s+="${sep}\e[0;32m+${staged}\e[0m"; sep="\e[0;37m/\e[0m"; }
+    [ "$unstaged" -gt 0 ]  && { s+="${sep}\e[0;31m-${unstaged}\e[0m"; sep="\e[0;37m/\e[0m"; }
+    [ "$modified" -gt 0 ]  && { s+="${sep}\e[0;33m~${modified}\e[0m"; sep="\e[0;37m/\e[0m"; }
+    [ "$untracked" -gt 0 ] && { s+="${sep}\e[0;94m?${untracked}\e[0m"; sep="\e[0;37m/\e[0m"; }
+    echo -e "(\e[2;37m${branch}\e[0m:$s)"
+  else
+    echo -e "(\e[2;37m${branch}\e[0m)"
+  fi
 }
 if [ "$color_prompt" = yes ]; then
-  PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]@\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\[\e[0;90m\]$(parse_git_branch)\[\033[00m\]\$ '
+  PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]@\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]$(parse_git_branch)\$ '
 else
   PS1='${debian_chroot:+($debian_chroot)}@:\w $(parse_git_branch)\$ '
 fi
