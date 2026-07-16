@@ -73,3 +73,8 @@ vim.api.nvim_set_hl(0, "BlinkCmpGhostText", { fg = "#6272A4", italic = true })
 
 -- Make gap between panels a bit wider for visual distinction
 vim.opt.numberwidth = 4
+
+require'shade'.setup({
+  overlay_opacity = 20,
+  opacity_step = 1,
+})

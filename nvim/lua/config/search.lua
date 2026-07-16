@@ -7,32 +7,31 @@ end
 -- Setup Telescope
 require('telescope').setup({
   defaults = {
-  	layout_strategy = "flex",
+  	layout_strategy = "vertical",
   	layout_config = {
-  		horizontal = {
-	  		width = 0.999,
-	     	height = 0.999,
-   		},
-   		vertical = {
-	  		width = 0.999,
-	     	height = 0.999,
-   		},
-   	},
+  		vertical = {
+		  		preview_height = 0.4,
+				preview_cutoff = 0,
+		  		prompt_position = "top",
+		  		mirror = true,
+				height = 0.999
+  		},
+  	},
   	path_display = {'filename_first'},
-	mappings = {
-	      i = {
-		-- Overwrite standard Neovim paste shortcuts inside Telescope (Ctrl-v only)
-	        ["<C-v>"] = paste_without_new_lines,
-        	-- Overwrite the bracketed paste mode that terminals use for Ctrl-Shift-V
-	        ["<Paste>"] = paste_without_new_lines,
-              },
-	},
+		mappings = {
+		      i = {
+			-- Overwrite standard Neovim paste shortcuts inside Telescope (Ctrl-v only)
+		        ["<C-v>"] = paste_without_new_lines,
+	        	-- Overwrite the bracketed paste mode that terminals use for Ctrl-Shift-V
+		        ["<Paste>"] = paste_without_new_lines,
+	              },
+		},
   },
   extensions = {
-	egrepify = {
-		-- For better performance
-		 results_ts_hl = true,
-	}
+		egrepify = {
+			-- For better performance
+			 results_ts_hl = true,
+		}
   }
 })
 
