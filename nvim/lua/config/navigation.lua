@@ -28,6 +28,9 @@ vim.keymap.set("n", "[t", function()
   require("todo-comments").jump_prev({ keywords = { "TODO" } })
 end, { desc = "Previous todo comment" })
 
+-- Map q to :q in normal mode (disables macro recording)
+vim.keymap.set('n', 'q', '<Cmd>q<CR>', { desc = 'Quit current window' })
+
 -- Close Quickfix window
 vim.keymap.set('n', '<leader>q', function()
 	vim.cmd('cclose')

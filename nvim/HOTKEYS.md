@@ -94,7 +94,7 @@
 # Quick Fix Window
 | Name                            | Command      | Where set |
 |-----------------------------------|--------------|------------|
-| Close | `<leader>q` | Mine |
+| Quit current window | `q` | Mine |\n| Close Quickfix | `<leader>q` | Mine |
 
 # Git - G
 | Name | Command | Where set |
