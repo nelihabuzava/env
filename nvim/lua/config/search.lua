@@ -93,9 +93,9 @@ end, { desc = 'Telescope live grep in current directory' })
 vim.keymap.set('n', '<leader>fr', telescope.resume, { desc = 'Resume Telescope search' })
 
 vim.keymap.set('n', '<Esc>', function()
-	-- Clear highlights on search when pressing <Esc> in normal mode
-	--  See `:help hlsearch`
-	vim.cmd("nohlsearch")
+	if vim.v.hlsearch then
+		vim.cmd("nohlsearch")
+	end
 end)
 
 -- Case-insensitive searching UNLESS \C or one or more capital letters in the search term
