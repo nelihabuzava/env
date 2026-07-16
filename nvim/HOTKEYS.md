@@ -7,6 +7,7 @@
 # Hotkeys
 | Key | Name | Where set |
 |---|---|---|
+| `<leader>/` | Toggle comment on current line / selected block (visual `V` mode) | Comment.nvim / Mine |
 | `s` | Save file | Mine |
 | `<leader>ff` | Search in files | Mine |
 | `<leader>fp` | Search in project | Mine |

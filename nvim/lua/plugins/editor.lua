@@ -77,6 +77,20 @@ return {
     commit = '9e9378d6ee34bb3782e0e8c63d9ec8ca618b479b',
     opts = {},
   },
+  -- Comment code lines using gcc/gc - filetype-aware commenting (//, #, <!--, etc.)
+  {
+    'numToStr/Comment.nvim',
+    commit = 'e30b7f2008e52442154b66f7c519bfd2f1e32acb',
+    opts = {},
+    keys = {
+      { '<leader>/', function() return require('Comment.api').toggle.linewise.current() end, desc = 'Toggle comment', mode = 'n' },
+      { '<leader>/', function()
+        local esc = vim.api.nvim_replace_termcodes('<ESC>', true, false, true)
+        vim.api.nvim_feedkeys(esc, 'nx', false)
+        require('Comment.api').toggle.linewise(vim.fn.visualmode())
+      end, desc = 'Toggle comment (visual)', mode = 'x' },
+    }
+  },
   -- Toggle terminal - floating/pane terminal within nvim
   {
     "akinsho/toggleterm.nvim",
