@@ -1,5 +1,28 @@
 return {
 	{
+		-- Treesitter-powered syntax highlighting for diffs
+		'barrettruth/diffs.nvim',
+		init = function()
+			vim.g.diffs = {
+				integrations = {
+					neogit = true,
+				},
+				highlights = {
+					overrides = {
+						DiffsAdd = { bg = "#d0ffd0" },
+						DiffsDelete = { bg = "#ffd0d0" },
+						DiffsAddText = { bg = "#a0e0a0" },
+						DiffsDeleteText = { bg = "#e0a0a0" },
+						DiffsAddBar = { fg = "#48A111", bg = "#d0ffd0" },
+						DiffsDeleteBar = { fg = "#C40C0C", bg = "#ffd0d0" },
+						DiffsDiffChange = { bg = "#fffacd" },
+						DiffsDiffText = { bg = "#fff3a0" },
+					},
+				},
+			}
+		end,
+	},
+	{
 		-- Adds git related signs to the gutter, as well as utilities for managing changes
 		-- See `:help gitsigns` to understand what the configuration keys do
 		'lewis6991/gitsigns.nvim',
@@ -25,7 +48,7 @@ return {
 		'NeogitOrg/neogit',
 		commit = 'f8674ec894315c02449b61c9de9a116c5aafeb90',
 		dependencies = {
-      			{ "nvim-lua/plenary.nvim", version = '0.1.4' },
+			{ "nvim-lua/plenary.nvim", version = '0.1.4' },
 			{
 				'sindrets/diffview.nvim',
 				commit = '4516612fe98ff56ae0415a259ff6361a89419b0a'
