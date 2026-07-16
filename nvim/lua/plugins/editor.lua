@@ -70,5 +70,10 @@ return {
     branch = "harpoon2",
     dependencies = { "nvim-lua/plenary.nvim", version = '.0.1.4' },
     commit = '87b1a3506211538f460786c23f98ec63ad9af4e5'
+  },
+  -- Smear Cursor - animate cursor movement with a smooth smear effect
+  {
+    "sphamba/smear-cursor.nvim",
+    opts = {},
   }
 }
