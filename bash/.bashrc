@@ -144,8 +144,11 @@ fi
 unset color_prompt force_color_prompt
 
 # Claude Code aliases
-alias cl='claude'
-alias cl-cost='npx claude-code-costs'
+alias c='claude'
+alias c-cost='npx claude-code-costs'
 
 # OpenVPN for work
 alias work-vpn='sudo openvpn /home/neli/programs/OpenVPN/Config/nharbuzava-finland.vpn-server.ovpn'
+
+# Common aliases
+alias q='exit'

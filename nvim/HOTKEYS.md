@@ -83,6 +83,14 @@
 | Copy diagnostic info at cursor | `<leader>,` | Mine |
 | Show hover info | `K` | Vim / Default |
 
+# Terminal - T
+| Name | Command | Where set |
+|-|-|-|
+| Toggle default terminal | `<C-\>` | toggleterm.nvim / Default |
+| Toggle floating terminal (cd to buffer dir) | `<leader>tt` | Mine |
+| Toggle horizontal terminal (cd to buffer dir) | `<leader>th` | Mine |
+| Exit terminal mode | `<Esc><Esc>` | Mine |
+
 # Quick Fix Window
 | Name                            | Command      | Where set |
 |-----------------------------------|--------------|------------|

@@ -77,6 +77,22 @@ return {
     commit = '9e9378d6ee34bb3782e0e8c63d9ec8ca618b479b',
     opts = {},
   },
+  -- Toggle terminal - floating/pane terminal within nvim
+  {
+    "akinsho/toggleterm.nvim",
+    commit = '9a88eae817ef395952e08650b3283726786fb5fb',
+    opts = {
+      size = 20,
+      open_mapping = [[<c-\>]],
+      hide_numbers = true,
+      shade_filetypes = {},
+      shade_terminals = true,
+      shading_factor = 2,
+      start_in_insert = true,
+      persist_size = true,
+      direction = "float",
+    },
+  },
 	{
 		'sunjon/shade.nvim',
 		commit = '4286b5abc47d62d0c9ffb22a4f388b7bf2ac2461'

@@ -15,4 +15,5 @@ require("config.indent-fold")
 require("config.git")
 require("config.debug.common")
 require("config.navigation")
+require("config.terminal")
 
