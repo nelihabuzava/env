@@ -28,6 +28,9 @@ vim.keymap.set("n", "[t", function()
   require("todo-comments").jump_prev({ keywords = { "TODO" } })
 end, { desc = "Previous todo comment" })
 
+-- Map s to :w in normal mode (overrides default s - delete char and insert)
+vim.keymap.set('n', 's', '<Cmd>w<CR>', { desc = 'Save file' })
+
 -- Map q to :q in normal mode (disables macro recording)
 vim.keymap.set('n', 'q', '<Cmd>q<CR>', { desc = 'Quit current window' })
 

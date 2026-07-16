@@ -34,22 +34,6 @@ vim.api.nvim_create_autocmd("InsertLeave", {
   end,
 })
 
--- Save file & Run Prettier on hotkey
-vim.keymap.set('n', '<leader>s', function()
-  -- Save the file silently
-  vim.cmd('silent w')
-
-  vim.cmd('silent! TSToolsAddMissingImports')
-
-  vim.cmd('silent! PrettierCli --write ' .. vim.fn.expand('%:p'))
-  vim.cmd('silent! edit!')
-
-  vim.cmd('silent w')
-
-	vim.notify('File saved!')
-	set_file_folds()
-end, { desc = 'Save & Format File' })
-
 -- Keep signcolumn on by default
 -- Helps to avoid "flickering/shifting" of this column
 -- when error / sign appears / dissapears

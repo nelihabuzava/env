@@ -7,7 +7,7 @@
 # Hotkeys
 | Key | Name | Where set |
 |---|---|---|
-| `<leader>s` | Save & Format file | Mine |
+| `s` | Save file | Mine |
 | `<leader>ff` | Search in files | Mine |
 | `<leader>fp` | Search in project | Mine |
 | `<leader>fr` | Resume last search | Mine |
@@ -78,6 +78,7 @@
 # Editor - E
 | Name                            | Command      | Where set |
 |-----------------------------------|--------------|------------|
+| Save file | `s` | Mine |
 | Rename Variable | `<leader>er` | Mine |
 | Show diagnostic info at cursor | `<leader>.` | Mine |
 | Copy diagnostic info at cursor | `<leader>,` | Mine |
