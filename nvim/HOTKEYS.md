@@ -93,6 +93,20 @@
 |-|-|-|
 | Git Blame | `<leader>gb` | Mine |
 | Git Open Commit URL | `<leader>go` | Mine |
+| Open Neogit | `<leader>gg` | Mine |
+| Neogit Commit | `<leader>gc` | Mine |
+| Neogit: Stage item | `s` | Neogit / Default |
+| Neogit: Stage all | `S` | Neogit / Default |
+| Neogit: Unstage item | `u` | Neogit / Default |
+| Neogit: Open commit popup | `c` | Neogit / Default |
+| Neogit: Go to file | `<CR>` | Neogit / Default |
+| Neogit: Open in split | `<C-x>` | Neogit / Default |
+| Neogit: Open in vsplit | `<C-v>` | Neogit / Default |
+| Neogit: Open in tab | `<C-t>` | Neogit / Default |
+| Neogit: Refresh | `r` | Neogit / Default |
+| Neogit: Discard changes | `x` | Neogit / Default |
+| Neogit: Toggle diff (1/2/3/$) | `1` / `2` / `3` / `$` | Neogit / Default |
+| Neogit: Close | `q` | Neogit / Default |
 
 # Debug - D
 | Name | Command | Where set |
