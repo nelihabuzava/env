@@ -74,6 +74,11 @@ return {
   -- Smear Cursor - animate cursor movement with a smooth smear effect
   {
     "sphamba/smear-cursor.nvim",
+    commit = '9e9378d6ee34bb3782e0e8c63d9ec8ca618b479b',
     opts = {},
-  }
+  },
+	{
+		'sunjon/shade.nvim',
+		commit = '4286b5abc47d62d0c9ffb22a4f388b7bf2ac2461'
+	}
 }
