@@ -165,9 +165,10 @@ else
 fi
 unset color_prompt force_color_prompt
 
-# Claude Code aliases
+# AI agents aliases
 alias c='claude'
 alias c-cost='npx claude-code-costs'
+alias d='deepcode'
 
 # OpenVPN for work
 alias work-vpn='sudo openvpn /home/neli/programs/OpenVPN/Config/nharbuzava-finland.vpn-server.ovpn'
