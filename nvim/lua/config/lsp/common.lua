@@ -10,28 +10,66 @@ vim.keymap.set('n', '<leader>nd', vim.lsp.buf.definition, {})
 -- Show LSP diagnostic window
 vim.keymap.set('n', '<leader>.', vim.diagnostic.open_float, {})
 
--- Show diagnostic message right in the code (virtual text)
--- 1. Setup diagnostic UI defaults
+-- Diagnostic UI: place a small severity symbol right after the code on each line
+-- (instead of at the far right edge of the window, which virtual_text does).
+-- Underline marks the offending code. Open full message with <leader>.
 vim.diagnostic.config({
-  virtual_text = true,
+  virtual_text = false,
+  signs = true,
+  underline = true,
 })
 
--- Create an augroup for managing diagnostic visibility
-local diagnostic_group = vim.api.nvim_create_augroup("DiagnosticInsertToggle", { clear = true })
+-- Place inline markers right after code via extmarks, using virt_text_pos="inline"
+local ns = vim.api.nvim_create_namespace("dc_diag_inline")
+local severity_symbols = {
+  [vim.diagnostic.severity.ERROR] = "●",
+  [vim.diagnostic.severity.WARN]  = "◆",
+  [vim.diagnostic.severity.INFO]  = "▶",
+  [vim.diagnostic.severity.HINT]  = "▶",
+}
+local severity_hl = {
+  [vim.diagnostic.severity.ERROR] = "DiagnosticVirtualTextError",
+  [vim.diagnostic.severity.WARN]  = "DiagnosticVirtualTextWarn",
+  [vim.diagnostic.severity.INFO]  = "DiagnosticVirtualTextInfo",
+  [vim.diagnostic.severity.HINT]  = "DiagnosticVirtualTextHint",
+}
 
--- Hide virtual text when entering Insert Mode
-vim.api.nvim_create_autocmd("InsertEnter", {
-  group = diagnostic_group,
-  callback = function()
-    vim.diagnostic.config({ virtual_text = false })
-  end,
-})
--- Show virtual text when leaving Insert Mode
-vim.api.nvim_create_autocmd("InsertLeave", {
-  group = diagnostic_group,
-  callback = function()
-    vim.diagnostic.config({ virtual_text = true })
-  end,
+local function update_diag_markers()
+  vim.api.nvim_buf_clear_namespace(0, ns, 0, -1)
+  local diagnostics = vim.diagnostic.get(0)
+  -- Collect unique severities per line, keeping highest severity first
+  local seen_lines = {}
+  for _, d in ipairs(diagnostics) do
+    seen_lines[d.lnum] = seen_lines[d.lnum] or {}
+    seen_lines[d.lnum][d.severity] = true
+  end
+  for lnum, severities in pairs(seen_lines) do
+    local virt_text = { { "  ", "Normal" } }
+    -- Sort by severity: error (1) first, then warn (2), then info (3), hint (4)
+    local sorted = {}
+    for sev in pairs(severities) do
+      table.insert(sorted, sev)
+    end
+    table.sort(sorted)
+    for i, sev in ipairs(sorted) do
+      if i > 1 then
+        table.insert(virt_text, { " ", "Normal" })
+      end
+      table.insert(virt_text, { severity_symbols[sev] or "▶", severity_hl[sev] })
+    end
+    local line_len = #vim.fn.getline(lnum + 1)
+    vim.api.nvim_buf_set_extmark(0, ns, lnum, line_len, {
+      virt_text = virt_text,
+      virt_text_pos = "inline",
+    })
+  end
+end
+
+-- Update markers when diagnostics change
+local diag_group = vim.api.nvim_create_augroup("DcDiagInline", { clear = true })
+vim.api.nvim_create_autocmd("DiagnosticChanged", {
+  group = diag_group,
+  callback = update_diag_markers,
 })
 
 -- Keep signcolumn on by default

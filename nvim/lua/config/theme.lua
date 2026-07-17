@@ -1,8 +1,17 @@
 -- Set Color Theme (Scheme)
 vim.api.nvim_set_option_value("background", "light", {})
 vim.cmd("colorscheme edge")
--- Change diagnostic error message color (override theme value)
-vim.cmd("hi! DiagnosticVirtualTextError guifg=#C40C0C")
+-- Tone down diagnostic visuals to be subtle and natural
+-- Virtual text symbols (small inline glyphs):
+vim.api.nvim_set_hl(0, "DiagnosticVirtualTextError", { fg = "#B07070" })
+vim.api.nvim_set_hl(0, "DiagnosticVirtualTextWarn",  { fg = "#C8A030" })
+vim.api.nvim_set_hl(0, "DiagnosticVirtualTextInfo",  { fg = "#608070" })
+vim.api.nvim_set_hl(0, "DiagnosticVirtualTextHint",  { fg = "#608070" })
+-- Underline: just a subtle line, no background
+vim.api.nvim_set_hl(0, "DiagnosticUnderlineError", { undercurl = true, sp = "#C08080" })
+vim.api.nvim_set_hl(0, "DiagnosticUnderlineWarn",  { undercurl = true, sp = "#C8A030" })
+vim.api.nvim_set_hl(0, "DiagnosticUnderlineInfo",  { undercurl = true, sp = "#608070" })
+vim.api.nvim_set_hl(0, "DiagnosticUnderlineHint",  { undercurl = true, sp = "#608070" })
 
 -- Sets how neovim will display certain whitespace characters in the editor.
 vim.o.list = true
