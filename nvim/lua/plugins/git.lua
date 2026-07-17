@@ -118,7 +118,9 @@ return {
 			}
 		},
 		config = function()
-			require('neogit').setup()
+			require('neogit').setup({
+				kind = "floating",
+			})
 		end,
 	},
 }
