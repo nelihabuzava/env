@@ -1,6 +1,11 @@
 -- Tabbing and Indentation
 require('guess-indent').setup {}
 
+-- In visual line mode (V), Tab indents the selection, Shift-Tab unindents
+-- Using > and < with gv to re-select so you can keep pressing Tab
+vim.keymap.set('x', '<Tab>', '>', { desc = 'Indent selected lines' })
+vim.keymap.set('x', '<S-Tab>', '<', { desc = 'Unindent selected lines' })
+
 -- Setup treesitter for AST folding
 require'nvim-treesitter.configs'.setup {
   ensure_installed = {

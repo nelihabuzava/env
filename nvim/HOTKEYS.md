@@ -8,6 +8,8 @@
 | Key | Name | Where set |
 |---|---|---|
 | `<leader>/` | Toggle comment on current line / selected block (visual `V` mode) | Comment.nvim / Mine |
+| `Tab` (visual `V` mode) | Indent selected lines | Mine (`indent-fold.lua`) |
+| `S-Tab` (visual `V` mode) | Unindent selected lines | Mine (`indent-fold.lua`) |
 | `s` | Save file | Mine |
 | `<leader>ff` | Search in files | Mine |
 | `<leader>fp` | Search in project | Mine |
