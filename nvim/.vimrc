@@ -18,8 +18,6 @@ set clipboard+=unnamed
 " Show both relative & usual line numbers
 set number relativenumber
 
-" Highlight Syntax
-syntax on
 
 " Run Prettier on :w
 "augroup Prettier
@@ -27,8 +25,6 @@ syntax on
 "  au BufWritePost *.tsx,*.ts,*.js,*.jsx,*.css,*.scss silent! execute 'PrettierCli --write ' . expand('%:p') | silent! edit!
 "augroup END
 
-" For some reason treesitter folding doesn't work without this
-let g:javaScript_fold=1 "activate folding by JS syntax
 
 " Use ; in Normal mode to add a blank line below current
 map ; o<ESC>k

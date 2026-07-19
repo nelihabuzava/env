@@ -1,4 +1,9 @@
 -- Tabbing and Indentation
+vim.o.shiftwidth = 2
+vim.o.tabstop = 2
+vim.o.softtabstop = 2
+vim.o.expandtab = true
+
 require('guess-indent').setup {}
 
 -- In visual line mode (V), Tab indents the selection, Shift-Tab unindents
@@ -42,34 +47,33 @@ require'treesitter-context'.setup{
 }
 
 -- Folding
+-- Use treesitter-based folding for accurate AST-level folds (folds whole methods,
+-- not just indent blocks). However, the parser may not be attached when the buffer
+-- is first opened, so we schedule a fold refresh after the event loop processes.
 vim.opt.foldmethod = "expr"
 vim.opt.foldexpr = "nvim_treesitter#foldexpr()"
+vim.opt.foldlevel = 99
+vim.opt.foldlevelstart = 99
+vim.opt.foldenable = true
 
--- Fix folding of files opened via Telescope
-function set_file_folds()
+-- Refresh folds after treesitter parser has attached.
+-- vim.schedule runs after the event loop, by which point treesitter has parsed.
+-- The nvim_treesitter#foldexpr() internal cache keys on buffer changedtick, so
+-- we need to modify the buffer to invalidate the cache before running zx.
+vim.api.nvim_create_autocmd("BufReadPost", {
+  pattern = "*",
+  callback = function()
     vim.opt_local.foldmethod = "expr"
     vim.opt_local.foldexpr = "nvim_treesitter#foldexpr()"
-    vim.cmd.normal("zx")
+    vim.opt_local.foldenable = true
     vim.opt_local.foldlevel = 99
-end
-
--- BufEnter ensures that treesitter finished loading
-vim.api.nvim_create_autocmd({"BufReadPost"}, {
-  pattern = {"*.js", "*.jsx", "*.ts", "*.tsx"},
-  callback = set_file_folds
+    vim.schedule(function()
+      -- zx forces Neovim to re-evaluate the foldexpr for all visible lines.
+      -- By this point treesitter has parsed, so the expression returns actual fold levels.
+      vim.cmd("normal! zx")
+    end)
+  end,
 })
--- Set foldlevel only when buffer is first read/opened
---vim.api.nvim_create_autocmd("BufReadPost", {
---  pattern = {"*.js", "*.jsx", "*.ts", "*.tsx"},
---  callback = function()
-    -- Only set foldlevel when buffer is loaded from disk
---    vim.opt_local.foldlevel = 3
---  end
--- })
-
--- Fix folding of files opened via Telescope
---vim.api.nvim_create_autocmd({ "BufEnter" }, { pattern = { "*" }, command = "normal zx", })
---
 
 -- Every wrapped line will continue visually indented (same amount of
 -- space as the beginning of that line), thus preserving horizontal
