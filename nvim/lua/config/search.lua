@@ -1,49 +1,53 @@
 function paste_without_new_lines()
 	local cb_text = vim.fn.getreg('+')
 	local clean_text = cb_text:gsub("[\r\n]+", " ") -- Strips both Unix and Windows newlines
-        vim.api.nvim_feedkeys(clean_text, 'n', true)
+	vim.api.nvim_feedkeys(clean_text, 'n', true)
 end
 
 -- Setup Telescope
 require('telescope').setup({
-  defaults = {
-  	layout_strategy = "vertical",
-  	layout_config = {
-  		vertical = {
-		  		preview_height = 0.4,
+	defaults = {
+		layout_strategy = "vertical",
+		layout_config = {
+			vertical = {
+				preview_height = 0.4,
 				preview_cutoff = 0,
-		  		prompt_position = "top",
-		  		mirror = true,
+				prompt_position = "top",
+				mirror = true,
 				height = 0.999
-  		},
-  	},
-  	path_display = {'filename_first'},
-		mappings = {
-		      i = {
-			-- Overwrite standard Neovim paste shortcuts inside Telescope (Ctrl-v only)
-		        ["<C-v>"] = paste_without_new_lines,
-	        	-- Overwrite the bracketed paste mode that terminals use for Ctrl-Shift-V
-		        ["<Paste>"] = paste_without_new_lines,
-		        ["<Esc>"] = require("telescope.actions").close,
-	              },
+			},
 		},
-  },
-  extensions = {
+		path_display = {'filename_first'},
+		mappings = {
+			i = {
+				-- Overwrite standard Neovim paste shortcuts inside Telescope (Ctrl-v only)
+				["<C-v>"] = paste_without_new_lines,
+				-- Overwrite the bracketed paste mode that terminals use for Ctrl-Shift-V
+				["<Paste>"] = paste_without_new_lines,
+				["<Esc>"] = require("telescope.actions").close,
+			},
+		},
+		-- Substring sorter instead of fuzzy: "abc" won't match "aFbFcF.txt"
+			file_sorter = function()
+				return require("telescope.sorters").get_substr_matcher()
+			end,
+	},
+	extensions = {
 		egrepify = {
 			-- For better performance
-			 results_ts_hl = true,
+			results_ts_hl = true,
 		}
-  }
+	}
 })
 
 require "telescope".load_extension "egrepify"
 
 -- Wrap Telescope previews
 vim.api.nvim_create_autocmd("User", {
-  pattern = "TelescopePreviewerLoaded",
-  callback = function()
-    vim.wo.wrap = true
-  end,
+	pattern = "TelescopePreviewerLoaded",
+	callback = function()
+		vim.wo.wrap = true
+	end,
 })
 
 -- Enable Telescope (finder / search) keymaps
@@ -87,7 +91,7 @@ vim.keymap.set('n', '<leader>fc', function()
 			"--column",
 			"--smart-case",
 		},
-    search_dirs = { vim.fn.expand("%:p:h") }
+		search_dirs = { vim.fn.expand("%:p:h") }
 	})
 end, { desc = 'Telescope live grep in current directory' })
 vim.keymap.set('n', '<leader>fr', telescope.resume, { desc = 'Resume Telescope search' })
