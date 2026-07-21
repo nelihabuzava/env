@@ -66,6 +66,7 @@ vim.keymap.set('n', '<leader>ff', function()
 			"--smart-case",
 			-- My excludes
 			"-g", "!**/test/**/*",
+			"-g", "!**/tests/**/*",
 			"-g", "!**/.idea/**/*",
 			"-g", "!**/.git/**/*",
 			"-g", "!**/node_modules/**/*",
