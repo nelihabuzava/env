@@ -149,13 +149,13 @@ parse_git_branch() {
   done < <(git status --porcelain 2>/dev/null)
   if [ "$staged" -gt 0 ] || [ "$unstaged" -gt 0 ] || [ "$modified" -gt 0 ] || [ "$untracked" -gt 0 ]; then
     local s="" sep=""
-    [ "$staged" -gt 0 ]    && { s+="${sep}\e[0;32m+${staged}\e[0m"; sep="\e[0;37m/\e[0m"; }
-    [ "$unstaged" -gt 0 ]  && { s+="${sep}\e[0;31m-${unstaged}\e[0m"; sep="\e[0;37m/\e[0m"; }
-    [ "$modified" -gt 0 ]  && { s+="${sep}\e[0;33m~${modified}\e[0m"; sep="\e[0;37m/\e[0m"; }
-    [ "$untracked" -gt 0 ] && { s+="${sep}\e[0;94m?${untracked}\e[0m"; sep="\e[0;37m/\e[0m"; }
-    echo -e "(\e[2;37m${branch}\e[0m:$s)"
+    [ "$staged" -gt 0 ]    && { s+="${sep}\001\e[0;32m\002+${staged}\001\e[0m\002"; sep="\001\e[0;37m\002/\001\e[0m\002"; }
+    [ "$unstaged" -gt 0 ]  && { s+="${sep}\001\e[0;31m\002-${unstaged}\001\e[0m\002"; sep="\001\e[0;37m\002/\001\e[0m\002"; }
+    [ "$modified" -gt 0 ]  && { s+="${sep}\001\e[0;33m\002~${modified}\001\e[0m\002"; sep="\001\e[0;37m\002/\001\e[0m\002"; }
+    [ "$untracked" -gt 0 ] && { s+="${sep}\001\e[0;94m\002?${untracked}\001\e[0m\002"; sep="\001\e[0;37m\002/\001\e[0m\002"; }
+    echo -e "(\001\e[2;37m\002${branch}\001\e[0m\002:$s)"
   else
-    echo -e "(\e[2;37m${branch}\e[0m)"
+    echo -e "(\001\e[2;37m\002${branch}\001\e[0m\002)"
   fi
 }
 if [ "$color_prompt" = yes ]; then
