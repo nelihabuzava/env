@@ -39,6 +39,43 @@ vim.opt.guicursor = {
 vim.cmd("highlight NormalCursor guifg=NONE guibg=#314E63 gui=NONE")
 vim.cmd("highlight iCursor guifg=NONE guibg=#000000 gui=NONE") -- Insert mode
 
+-- DAP status component for lualine
+local dap_status = {
+	function()
+		local dap = require('dap')
+		local s = dap.session()
+		if not s then
+			return ' DAP'
+		end
+		local sessions = dap.sessions()
+		local count = 0
+		for _, _ in pairs(sessions) do
+			count = count + 1
+		end
+		local label = ' '
+		if s.stopped_thread_id then
+			label = label .. '⏸'
+		else
+			label = label .. ''
+		end
+		if count > 1 then
+			label = label .. ' (' .. count .. ')'
+		end
+		return label
+	end,
+	color = function()
+		local dap = require('dap')
+		local s = dap.session()
+		if not s then
+			return { fg = '#888888' }
+		end
+		if s.stopped_thread_id then
+			return { fg = '#dca54c' }
+		end
+		return { fg = '#48a111' }
+	end,
+}
+
 -- Lua Line
 require('lualine').setup({
 	options = {
@@ -56,6 +93,7 @@ require('lualine').setup({
 		},
 		lualine_x = {
 			'lsp_status',
+			dap_status,
 		},
 		lualine_y = {'progress'},
 		lualine_z = {'location'}
