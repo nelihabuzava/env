@@ -2,9 +2,11 @@
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 
--- Lower timeout for key-sequence ambiguity (e.g. <leader>c prefix for ca/dc/fc/gc).
--- Default 1000ms feels sluggish. 300ms is responsive without breaking quick multi-key.
-vim.o.timeoutlen = 300
+-- Keep 1 second (1000ms) for multi-key hotkeys like <leader>ab
+vim.o.timeoutlen = 1000 
+
+-- Make <Esc> switch modes instantly (50ms)
+vim.o.ttimeoutlen = 50
 
 require("config.lazy")
 
