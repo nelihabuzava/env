@@ -75,6 +75,7 @@ vim.keymap.set('n', '<leader>ff', function()
 			"-g", "!**/playwright-report/**/*",
 			"-g", "!**/*.log",
 			"-g", "!**/package-lock.json",
+			"-g", "!**/yarn.lock",
 			"-g", "!**/open-api-docs.json",
 			"-g", "!**/.next/**/*",
 		},
