@@ -16,6 +16,6 @@ pidfile="/tmp/claude-tmux-spinner-${TMUX_PANE//%/}.pid"
     i=$(( (i + 1) % ${#frames} ))
     sleep 0.4
   done
-) &
+) < /dev/null > /dev/null 2>&1 &
 disown
 echo $! > "$pidfile"
