@@ -19,9 +19,20 @@ ln -s ~/dev/env/nvim ~/.config/nvim
 ln -s ~/dev/env/tmux/.tmux.conf ~/.tmux.conf
 ```
 
+Reload config
+```bash
+tmux source-file ~/.tmux.conf
+```
+
 Install TPM (Tmux Plugin Manager):
 ```bash
 ~/dev/env/tmux/tmux-install.sh
 ```
 
 After installing TPM, start tmux and press `prefix` + `I` (capital i, as in Install) to install plugins.
+
+### Claude
+```bash
+ln -s ~/dev/env/claude/settings.json ~/.claude/settings.json
+ln -s ~/dev/env/claude/hooks ~/.claude/hooks
+```
