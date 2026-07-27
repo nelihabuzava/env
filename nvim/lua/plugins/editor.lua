@@ -110,5 +110,27 @@ return {
 	{
 		'sunjon/shade.nvim',
 		commit = '4286b5abc47d62d0c9ffb22a4f388b7bf2ac2461'
-	}
+	},
+  -- Show keybindings when typing
+  {
+    "folke/which-key.nvim",
+    version = '3.17.0',
+    event = "VeryLazy",
+    opts = {
+      -- your configuration comes here
+      -- or leave it empty to use the default settings
+      -- refer to the configuration section below
+    },
+    keys = {
+      {
+        "<leader>?",
+        function()
+          require("which-key").show({ global = false })
+        end,
+        desc = "Buffer Local Keymaps (which-key)",
+      },
+    },
+  }
+
+
 }
