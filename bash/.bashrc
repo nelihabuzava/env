@@ -175,3 +175,5 @@ alias work-vpn='sudo openvpn /home/neli/programs/OpenVPN/Config/nharbuzava-finla
 
 # Common aliases
 alias q='exit'
+alias t='tmux new'
+alias p='git push'
