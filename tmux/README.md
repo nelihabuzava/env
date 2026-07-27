@@ -1,1 +1,4 @@
-Reload config `tmux source-file ~/.tmux.conf`
+Reload config
+```bash
+tmux source-file ~/.tmux.conf
+```
