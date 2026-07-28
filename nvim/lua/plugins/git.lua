@@ -117,10 +117,5 @@ return {
 				commit = '4516612fe98ff56ae0415a259ff6361a89419b0a'
 			}
 		},
-		config = function()
-			require('neogit').setup({
-				kind = "floating",
-			})
-		end,
 	},
 }

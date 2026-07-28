@@ -15,5 +15,18 @@ vim.keymap.set('n', '<leader>go', function()
 end, { desc = 'Open Git Commit URL' })
 
 -- Neogit
+require('neogit').setup({
+	kind = "floating",
+	disable_signs = false, 
+	signs = {
+    -- Customize section and hunk indicators to look like clean framing lines
+    hunk = { "┬", "┴" }, 
+    item = { "├", "└" },
+    section = { "❯", "▼" }
+  },
+})
+
 vim.keymap.set('n', '<leader>gg', ':Neogit<CR>', { desc = 'Open Neogit' })
 vim.keymap.set('n', '<leader>gc', ':Neogit commit<CR>', { desc = 'Neogit Commit' })
+
+
