@@ -29,4 +29,17 @@ require('neogit').setup({
 vim.keymap.set('n', '<leader>gg', ':Neogit<CR>', { desc = 'Open Neogit' })
 vim.keymap.set('n', '<leader>gc', ':Neogit commit<CR>', { desc = 'Neogit Commit' })
 
+local wrap_group = vim.api.nvim_create_augroup("NeogitDiffWrapFix", { clear = true })
 
+vim.api.nvim_create_autocmd({ "FileType", "BufWinEnter" }, {
+  group = wrap_group,
+  pattern = { "git", "diff", "NeogitStatus" },
+  callback = function()
+    -- Schedule forces execution safely out of Neovim's override loop
+    vim.schedule(function()
+      vim.wo.wrap = true
+      vim.wo.breakindent = true
+      vim.wo.linebreak = true
+    end)
+  end,
+})
