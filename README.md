@@ -37,3 +37,8 @@ ln -s ~/dev/env/claude/settings.json ~/.claude/settings.json
 ln -s ~/dev/env/claude/hooks ~/.claude/hooks
 ln -s ~/dev/env/claude/.i-have-adhd-always ~/.claude/.i-have-adhd-always
 ```
+
+### Agents
+```bash
+ln -s ~/dev/env/agents ~/.agents
+```
