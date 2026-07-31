@@ -4,17 +4,18 @@
 # Enter / Exit Insert mode
 `<C-Space>`
 
-# Hotkeys
+# General
+| Key | Name | Where set |
+|---|---|---|
+| `s` | Save file | Mine |
+
+# Code Editing
 | Key | Name | Where set |
 |---|---|---|
 | `<leader>/` | Toggle comment on current line / selected block (visual `V` mode) | Comment.nvim / Mine |
 | `Tab` (visual `V` mode) | Indent selected lines | Mine (`indent-fold.lua`) |
 | `S-Tab` (visual `V` mode) | Unindent selected lines | Mine (`indent-fold.lua`) |
-| `s` | Save file | Mine |
-| `<leader>ff` | Search in files | Mine |
-| `<leader>fp` | Search in project | Mine |
-| `<leader>fr` | Resume last search | Mine |
-| `<leader>fc` | Search in current directory | Mine |
+| Add blank line below current | `;`            | Mine         |
 
 # Yank (Copy) - Y
 | Name                       | Command                 | Where set            |
@@ -22,21 +23,26 @@
 | Yank Lines                  | `yy`                     | Vim / Default         |
 | Yank From Line to Line      | `:<start>,<end>y<enter>` | Vim / Default         |
 
-# Insert in Normal mode
-| Name                       | Command               | Where set            |
-|-----------------------------|-----------------------|-----------------------|
-| Add blank line below current | `;`            | Mine         |
-
 # Find - F
 | Name            | Command      | Where set            |
 |-----------------|---------------|-----------------------|
 | In current file | `/`          | Vim / Default          |
+| `<leader>ff` | Search in files | Mine |
+| `<leader>fp` | Search in project | Mine |
+| `<leader>fr` | Resume last search | Mine |
+| `<leader>fc` | Search in current directory | Mine |
+
+# Search and Replace
+| Name            | Command      | Where set            |
+|-----------------|--------------|----------------------|
+| In current file | `:%s/old-text/new-text/g` | Vim / Default |
+| In many files | 1. `:vimgrep /old-text/g **/*.txt` 2. `:cdo s/old-text/new-text/gc` 3. `:wa` | Vim / Default |
 
 # Autocompletion
 | Name                | Command      | Where set                         |
 |----------------------|---------------|------------------------------------|
 | Navigate suggestions | `<Up>/<Down>` | Blink.Cmp / Default                |
-| Select suggestion    | `<Enter>`     | Blink.Cmp / Default / Enter keymap |
+| Select suggestion    | `<Tab>`     | Blink.Cmp / Default / VSCode keymap |
 
 # Navigation - N
 | Name                 | Command | Where set    |
@@ -78,10 +84,9 @@
 | Move to end of open fold       | `]z`          | Vim / Default |
 | View cursor line (_helpful when folded_) | `zv` | Vim / Default |
 
-# Editor - E
+# LSP
 | Name                            | Command      | Where set |
 |-----------------------------------|--------------|------------|
-| Save file | `s` | Mine |
 | Rename Variable | `<leader>er` | Mine |
 | Show diagnostic info at cursor | `<leader>.` | Mine |
 | Copy diagnostic info at cursor | `<leader>,` | Mine |
@@ -111,6 +116,7 @@
 | Neogit: Stage all | `S` | Neogit / Default |
 | Neogit: Unstage item | `u` | Neogit / Default |
 | Neogit: Open commit popup | `c` | Neogit / Default |
+| Neogit: Push | `P` then `p`| Neogit / Default |
 | Neogit: Go to file | `<CR>` | Neogit / Default |
 | Neogit: Open in split | `<C-x>` | Neogit / Default |
 | Neogit: Open in vsplit | `<C-v>` | Neogit / Default |
