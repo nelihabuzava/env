@@ -130,7 +130,17 @@ return {
         desc = "Buffer Local Keymaps (which-key)",
       },
     },
-  }
+  },
 
+  -- Tree structure of a File
+  {
+    'stevearc/aerial.nvim',
+    branch = 'nvim-0.11',
+    opts = {},
+    dependencies = {
+       "nvim-treesitter/nvim-treesitter",
+       "nvim-tree/nvim-web-devicons"
+    },
+  }
 
 }

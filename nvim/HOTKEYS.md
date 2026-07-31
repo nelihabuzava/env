@@ -68,6 +68,13 @@
 | Show list of bookmarked files (harpoon) | `<C-e>` | Mine |
 | Add a file to bookmarks (harpoon) | `<leader>a` | Mine |
 
+# Tree map of a file
+| Name | Command | Where set |
+|---|---|---|
+| Open tree map of a file | `<leader>m` | Mine |
+| Go back in tree | `{` | Mine |
+| Go forward in tree | `}` | Mine |
+
 # Paths - P
 | Name                            | Command      | Where set |
 |-----------------------------------|--------------|------------|

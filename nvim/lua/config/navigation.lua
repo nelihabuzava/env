@@ -48,3 +48,15 @@ vim.api.nvim_create_autocmd("FileType", {
   end,
 })
 
+-- Tree structure of a file
+require("aerial").setup({
+  on_attach = function(bufnr)
+    vim.keymap.set("n", "{", "<cmd>AerialPrev<CR>", { buffer = bufnr })
+    vim.keymap.set("n", "}", "<cmd>AerialNext<CR>", { buffer = bufnr })
+  end,
+  layout = {
+    default_direction = 'prefer_left',
+    max_width = { 50, 0.3 },
+  }
+})
+vim.keymap.set("n", "<leader>m", "<cmd>AerialToggle!<CR>", { desc = 'Toggle file Map' })
