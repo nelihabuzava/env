@@ -57,6 +57,7 @@ require("aerial").setup({
   layout = {
     default_direction = 'prefer_left',
     max_width = { 50, 0.3 },
+    min_width = 50
   }
 })
 vim.keymap.set("n", "<leader>m", "<cmd>AerialToggle!<CR>", { desc = 'Toggle file Map' })
