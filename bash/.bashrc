@@ -124,9 +124,6 @@ export NVM_DIR="$HOME/.nvm"
 
 # NeoVim
 export PATH="$PATH:/opt/nvim-linux-x86_64/bin"
-alias python=python3
-alias vi=nvim
-alias v="nvim ."
 
 # Show git branch name with status quick line
 force_color_prompt=yes
@@ -174,6 +171,10 @@ alias d='deepcode'
 alias work-vpn='sudo openvpn /home/neli/programs/OpenVPN/Config/nharbuzava-finland.vpn-server.ovpn'
 
 # Common aliases
+alias python=python3
+alias vi=nvim
+alias v="nvim ."
 alias q='exit'
 alias t='tmux new'
 alias p='git push'
+alias s='sudo -E -s' # Enter sudo mode but preserve your env
