@@ -181,3 +181,8 @@ alias s='sudo -E -s' # Enter sudo mode but preserve your env
 
 # kimi-code
 export PATH="/home/neli/.kimi-code/bin:$PATH"
+
+# Load secrets
+# set: chmod 600 ~/.secrets/env
+# for protection
+[ -f ~/.secrets/env ] && source ~/.secrets/env
