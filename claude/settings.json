@@ -6,7 +6,7 @@
   "hooks": {
     "Notification": [
       {
-        "matcher": "",
+        "matcher": "permission_prompt|idle_prompt|auth_success|elicitation_dialog|elicitation_complete|elicitation_response",
         "hooks": [
           {
             "type": "command",
@@ -51,7 +51,7 @@
       }
     }
   },
-  "effortLevel": "xhigh",
+  "effortLevel": "medium",
   "skipWorkflowUsageWarning": true,
   "theme": "light"
 }
