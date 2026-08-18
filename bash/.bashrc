@@ -165,7 +165,7 @@ unset color_prompt force_color_prompt
 # AI agents aliases
 alias c='claude'
 alias c-cost='npx claude-code-costs'
-alias d='deepcode'
+alias o='opencode'
 
 # OpenVPN for work
 alias work-vpn='sudo openvpn /home/neli/programs/OpenVPN/Config/nharbuzava-finland.vpn-server.ovpn'
@@ -178,3 +178,6 @@ alias q='exit'
 alias t='tmux new'
 alias p='git push'
 alias s='sudo -E -s' # Enter sudo mode but preserve your env
+
+# kimi-code
+export PATH="/home/neli/.kimi-code/bin:$PATH"
