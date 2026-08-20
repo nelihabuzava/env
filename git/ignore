@@ -1,0 +1,8 @@
+# AI settings
+**/.claude/settings.local.json
+
+# My feature and task plans
+.tasks
+
+# Markdown Editor
+.obsidian
