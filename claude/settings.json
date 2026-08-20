@@ -2,6 +2,19 @@
   "env": {
     "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"
   },
+  "permissions": {
+    "deny": [
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(git stash *)",
+      "Bash(git reset *)",
+      "Bash(git clean *)",
+      "Bash(git rm *)",
+      "Bash(git mv *)"
+    ],
+    "edit": "ask"
+  },
   "model": "sonnet",
   "enabledPlugins": {
     "php-lsp@claude-plugins-official": true,
