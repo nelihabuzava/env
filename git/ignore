@@ -6,3 +6,10 @@ _tasks
 
 # Markdown Editor
 .obsidian
+
+# Work Projects
+# PHP
+.php-cs-fixer.cache
+.php-cs-fixer.dist.php
+.phpactor.json
+.tools/quality/phpstan.local.neon
