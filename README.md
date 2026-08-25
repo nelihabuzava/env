@@ -34,13 +34,12 @@ After installing TPM, start tmux and press `prefix` + `I` (capital i, as in Inst
 ### Claude
 ```bash
 ln -s ~/dev/env/claude/settings.json ~/.claude/settings.json
-ln -s ~/dev/env/claude/hooks ~/.claude/hooks
-ln -s ~/dev/env/claude/.i-have-adhd-always ~/.claude/.i-have-adhd-always
 ```
 
 ### Agents
 ```bash
 ln -s ~/dev/env/agents ~/.agents
+ln -s ~/.agents/skills ~/.claude/skills
 ```
 
 ### Opencode
