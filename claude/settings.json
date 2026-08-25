@@ -15,7 +15,7 @@
     ],
     "edit": "ask"
   },
-  "model": "sonnet",
+  "model": "claude-fable-5[1m]",
   "enabledPlugins": {
     "php-lsp@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true,
@@ -29,7 +29,13 @@
       }
     }
   },
-  "effortLevel": "medium",
+  "syntaxHighlightingDisabled": false,
+  "effortLevel": "xhigh",
+  "voice": {
+    "enabled": false,
+    "mode": "hold"
+  },
   "skipWorkflowUsageWarning": true,
-  "theme": "light"
+  "theme": "auto",
+  "voiceEnabled": false
 }
