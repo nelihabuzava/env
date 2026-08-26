@@ -40,6 +40,7 @@ ln -s ~/dev/env/claude/settings.json ~/.claude/settings.json
 ```bash
 ln -s ~/dev/env/agents ~/.agents
 ln -s ~/.agents/skills ~/.claude/skills
+ln -s ~/.agents/AGENTS.md ~/.claude/CLAUDE.md
 ```
 
 ### Opencode

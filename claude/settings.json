@@ -3,6 +3,7 @@
     "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"
   },
   "permissions": {
+    "defaultMode": "manual",
     "deny": [
       "Bash(git add *)",
       "Bash(git commit *)",
@@ -11,11 +12,15 @@
       "Bash(git reset *)",
       "Bash(git clean *)",
       "Bash(git rm *)",
-      "Bash(git mv *)"
+      "Bash(git mv *)",
+      "Bash(git branch -d *)",
+      "Bash(git rebase *)",
+      "Bash(git merge *)",
+      "Bash(git tag *)"
     ],
     "edit": "ask"
   },
-  "model": "claude-fable-5[1m]",
+  "model": "sonnet",
   "enabledPlugins": {
     "php-lsp@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true,
