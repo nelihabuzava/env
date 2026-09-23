@@ -3,7 +3,6 @@
     "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"
   },
   "permissions": {
-    "defaultMode": "manual",
     "deny": [
       "Bash(git add *)",
       "Bash(git commit *)",
@@ -18,9 +17,14 @@
       "Bash(git merge *)",
       "Bash(git tag *)"
     ],
+    "defaultMode": "auto",
     "edit": "ask"
   },
-  "model": "sonnet",
+  "model": "opus[1m]",
+  "statusLine": {
+    "type": "command",
+    "command": "bash /home/vscode/.claude/statusline-command.sh"
+  },
   "enabledPlugins": {
     "php-lsp@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true,
@@ -34,13 +38,25 @@
       }
     }
   },
+  "language": "Russian",
   "syntaxHighlightingDisabled": false,
   "effortLevel": "xhigh",
+  "modelSettings": {
+    "claude-fable-5-1": {
+      "effortLevel": "xhigh"
+    },
+    "claude-haiku-4-5": {
+      "effortLevel": "high"
+    },
+    "claude-opus-5": {
+      "effortLevel": "xhigh"
+    }
+  },
   "voice": {
-    "enabled": false,
+    "enabled": true,
     "mode": "hold"
   },
   "skipWorkflowUsageWarning": true,
   "theme": "auto",
-  "voiceEnabled": false
+  "voiceEnabled": true
 }

@@ -31,14 +31,10 @@ Install TPM (Tmux Plugin Manager):
 
 After installing TPM, start tmux and press `prefix` + `I` (capital i, as in Install) to install plugins.
 
-### Claude
-```bash
-ln -s ~/dev/env/claude/settings.json ~/.claude/settings.json
-```
-
-### Agents
+### Agents and Claude
 ```bash
 ln -s ~/dev/env/agents ~/.agents
+ln -s ~/dev/env/claude/settings.json ~/.claude/settings.json
 ln -s ~/.agents/skills ~/.claude/skills
 ln -s ~/.agents/AGENTS.md ~/.claude/CLAUDE.md
 ```
