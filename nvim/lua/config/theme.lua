@@ -25,10 +25,6 @@ vim.o.cursorline = true
 vim.api.nvim_set_hl(0, "GitSignsAdd", { fg = "#48A111", bg = "NONE" })
 vim.api.nvim_set_hl(0, "GitSignsChange", { fg = "#F2B50B", bg = "NONE" })
 vim.api.nvim_set_hl(0, "GitSignsDelete", { fg = "#C40C0C", bg = "NONE" })
--- Line highlights for git diffs (used when gitsigns linehl=true)
--- Override gitsigns' auto-derive which falls back to built-in Diff* groups
-vim.api.nvim_set_hl(0, "GitSignsAddLn", { bg = "#d8f0d8" })
-vim.api.nvim_set_hl(0, "GitSignsChangeLn", { bg = "#f5f0c8" })
 
 -- Change cursor colors
 vim.opt.guicursor = {
@@ -131,12 +127,3 @@ require'shade'.setup({
   opacity_step = 1,
 })
 
--- Re-apply custom gitsigns line highlights after any colorscheme change
--- (gitsigns re-derives its highlights on ColorScheme, overriding our values)
-vim.api.nvim_create_autocmd("ColorScheme", {
-  group = vim.api.nvim_create_augroup("CustomGitSignsHighlights", { clear = true }),
-  callback = function()
-    vim.api.nvim_set_hl(0, "GitSignsAddLn", { bg = "#d8f0d8" })
-    vim.api.nvim_set_hl(0, "GitSignsChangeLn", { bg = "#f5f0c8" })
-  end,
-})
