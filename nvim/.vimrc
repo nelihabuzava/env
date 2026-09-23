@@ -9,11 +9,15 @@ inoremap <C-Space> <Esc>
 nnoremap <C-@> i
 inoremap <C-@> <Esc>
 
-" Support external clipboard
-" Linux
-set clipboard+=unnamedplus
-" MacOS and Windows
-set clipboard+=unnamed
+" Support external clipboard.
+" Use only '+' (CLIPBOARD) so that yank, cut, and paste all use the
+" same system clipboard. Setting both 'unnamed' and 'unnamedplus' would
+" split the registers between '*' (PRIMARY) and '+' (CLIPBOARD).
+if !has('win32')
+  set clipboard=unnamedplus
+else
+  set clipboard=unnamed
+endif
 
 " Show both relative & usual line numbers
 set number relativenumber
