@@ -1,9 +1,6 @@
 # AI settings
 **/.claude/settings.local.json
 
-# My feature and task plans
-_tasks
-
 # Markdown Editor
 .obsidian
 
@@ -13,3 +10,17 @@ _tasks
 .php-cs-fixer.dist.php
 .phpactor.json
 .tools/quality/phpstan.local.neon
+
+# Dev Containers
+.devcontainer
+
+# Zed IDE
+.zed
+
+# My feature and task plans
+_tasks
+
+# My local agents setup
+## Matt Pocock Skills
+docs/agents
+skills-lock.json
