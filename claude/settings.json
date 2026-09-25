@@ -20,7 +20,7 @@
     "defaultMode": "auto",
     "edit": "ask"
   },
-  "model": "opus[1m]",
+  "model": "claude-fable-5-1[1m]",
   "statusLine": {
     "type": "command",
     "command": "bash /home/vscode/.claude/statusline-command.sh"
@@ -43,7 +43,7 @@
   "effortLevel": "xhigh",
   "modelSettings": {
     "claude-fable-5-1": {
-      "effortLevel": "xhigh"
+      "effortLevel": "high"
     },
     "claude-haiku-4-5": {
       "effortLevel": "high"
