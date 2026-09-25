@@ -37,6 +37,7 @@ ln -s ~/dev/env/agents ~/.agents
 ln -s ~/dev/env/claude/settings.json ~/.claude/settings.json
 ln -s ~/.agents/skills ~/.claude/skills
 ln -s ~/.agents/AGENTS.md ~/.claude/CLAUDE.md
+ln -s ~/dev/env/claude/statusline-command.sh ~/.claude/statusline-command.sh
 ```
 
 ### Opencode
