@@ -20,7 +20,7 @@
     "defaultMode": "auto",
     "edit": "ask"
   },
-  "model": "claude-fable-5-1[1m]",
+  "model": "opus[1m]",
   "statusLine": {
     "type": "command",
     "command": "bash /home/vscode/.claude/statusline-command.sh"
