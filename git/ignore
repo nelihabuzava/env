@@ -24,4 +24,5 @@ _tasks
 CLAUDE.local.md
 
 ## Matt Pocock Skills
-docs/agents
+docs/agents/
+.scratch/
