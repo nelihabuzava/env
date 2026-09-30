@@ -168,6 +168,7 @@ alias c-cost='npx claude-code-costs'
 alias o='opencode'
 
 # OpenVPN for work
+# Make it work with PIA: in PIA → Settings → Privacy → VPN Kill Switch → Auto (or Off), not "Always"
 alias work-vpn='sudo openvpn /home/neli/programs/OpenVPN/Config/nharbuzava-finland.vpn-server.ovpn'
 
 # Common aliases
