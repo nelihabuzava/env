@@ -48,6 +48,6 @@
     "mode": "hold"
   },
   "skipWorkflowUsageWarning": true,
-  "theme": "auto",
+  "theme": "light",
   "voiceEnabled": true
 }
