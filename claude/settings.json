@@ -27,16 +27,7 @@
   },
   "enabledPlugins": {
     "php-lsp@claude-plugins-official": true,
-    "typescript-lsp@claude-plugins-official": true,
-    "review-suite@levnikolaevich-skills-marketplace": true
-  },
-  "extraKnownMarketplaces": {
-    "levnikolaevich-skills-marketplace": {
-      "source": {
-        "source": "github",
-        "repo": "levnikolaevich/claude-code-skills"
-      }
-    }
+    "typescript-lsp@claude-plugins-official": true
   },
   "language": "Russian",
   "syntaxHighlightingDisabled": false,
