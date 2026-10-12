@@ -29,6 +29,7 @@
     "php-lsp@claude-plugins-official": true,
     "typescript-lsp@claude-plugins-official": true
   },
+"viewMode": "focus",
   "language": "Russian",
   "syntaxHighlightingDisabled": false,
   "effortLevel": "xhigh",
@@ -47,6 +48,7 @@
     "enabled": true,
     "mode": "hold"
   },
+"showThinkingSummaries": false,
   "skipWorkflowUsageWarning": true,
   "theme": "light",
   "voiceEnabled": true
