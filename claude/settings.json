@@ -20,17 +20,19 @@
     "defaultMode": "auto",
     "edit": "ask"
   },
-  "model": "opus[1m]",
+  "model": "opus",
   "statusLine": {
     "type": "command",
     "command": "bash ~/.claude/statusline-command.sh"
   },
   "enabledPlugins": {
     "php-lsp@claude-plugins-official": true,
-    "typescript-lsp@claude-plugins-official": true
+    "typescript-lsp@claude-plugins-official": true,
+    "skill-creator@claude-plugins-official": true
   },
-"viewMode": "focus",
+  "viewMode": "focus",
   "language": "Russian",
+  "feedbackDrafts": "off",
   "syntaxHighlightingDisabled": false,
   "effortLevel": "xhigh",
   "modelSettings": {
@@ -38,9 +40,12 @@
       "effortLevel": "high"
     },
     "claude-haiku-4-5": {
-      "effortLevel": "high"
+      "effortLevel": "xhigh"
     },
     "claude-opus-5": {
+      "effortLevel": "xhigh"
+    },
+    "claude-opus-5-5": {
       "effortLevel": "xhigh"
     }
   },
@@ -48,7 +53,7 @@
     "enabled": true,
     "mode": "hold"
   },
-"showThinkingSummaries": false,
+  "showThinkingSummaries": false,
   "skipWorkflowUsageWarning": true,
   "theme": "light",
   "voiceEnabled": true
