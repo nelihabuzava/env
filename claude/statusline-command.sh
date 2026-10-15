@@ -71,18 +71,61 @@ ctx=$(jq -r '.context_window.used_percentage // empty' <<<"$input")
 if [ -z "$ctx" ]; then
   ctx=$(jq -r 'if (.context_window.context_window_size // 0) > 0 then ((.context_window.total_input_tokens // 0) / .context_window.context_window_size * 100) else empty end' <<<"$input")
 fi
+# fmt_tokens turns a token count into a short text (for example 45.2k or 1M).
+fmt_tokens() {
+  awk -v n="$1" 'BEGIN {
+    if (n >= 1000000) { s = sprintf("%.1f", n / 1000000); sub(/\.0$/, "", s); print s "M" }
+    else if (n >= 1000) { s = sprintf("%.1f", n / 1000); sub(/\.0$/, "", s); print s "k" }
+    else print n + 0
+  }'
+}
 if [ -n "$ctx" ]; then
-  segments+=("${BOLD}${BLUE}Ctx${RESET} $(draw_bar "$ctx")")
+  # total_input_tokens is the sum for all of the session, not the context size.
+  # The context size is the input tokens of the last API call (current_usage).
+  ctx_used=$(jq -r '.context_window.current_usage as $u | if $u then (($u.input_tokens // 0) + ($u.cache_creation_input_tokens // 0) + ($u.cache_read_input_tokens // 0)) else 0 end' <<<"$input")
+  ctx_size=$(jq -r '.context_window.context_window_size // 0' <<<"$input")
+  ctx_bar=$(draw_bar "$ctx")
+  ctx_bar=${ctx_bar% *}
+  ctx_text="$(fmt_tokens "$ctx_used")"
+  [ "$ctx_size" -gt 0 ] 2>/dev/null && ctx_text="$ctx_text/$(fmt_tokens "$ctx_size")"
+  ctx_segment="${BOLD}${BLUE}Ctx${RESET} ${ctx_bar} ${ctx_text}"
 else
-  segments+=("${BOLD}${BLUE}Ctx${RESET} ${GRAY}--${RESET}")
+  ctx_segment="${BOLD}${BLUE}Ctx${RESET} ${GRAY}--${RESET}"
 fi
+# Put Ctx first, before Session and Week.
+segments=("$ctx_segment" "${segments[@]}")
 
 # Git branch, plus counts: added files, changed files, removed files.
+git_line=""
+ws_text=""
 cwd=$(jq -r '.workspace.current_dir // .cwd' <<<"$input")
 if git -C "$cwd" --no-optional-locks rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   branch=$(git -C "$cwd" --no-optional-locks branch --show-current 2>/dev/null)
   [ -z "$branch" ] && branch=$(git -C "$cwd" --no-optional-locks rev-parse --short HEAD 2>/dev/null)
-  [ -n "$branch" ] && segments+=("${BOLD}${MAGENTA}${branch}${RESET}")
+
+  # Workspace skill: state files are in <git-common-dir>/claude-workspaces/<name>/state.json.
+  # If the session folder is inside a workspace, show its name and phase.
+  # The workspace HEAD is detached, so show the workspace branch from state.json, not the commit hash.
+  # If not, show open (not closed) workspaces as <current branch>/<total>.
+  common=$(git -C "$cwd" --no-optional-locks rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+  ws_count=0
+  ws_total=0
+  if [ -n "$common" ] && compgen -G "$common/claude-workspaces/*/state.json" >/dev/null; then
+    while IFS=$'\t' read -r ws_name ws_phase ws_path ws_branch; do
+      if [[ "$cwd/" == "$ws_path/"* ]]; then
+        ws_text="${BOLD}${CYAN}WS:${RESET} ${BOLD}${ws_name}${RESET} ${YELLOW}(${ws_phase})${RESET}"
+        branch=$ws_branch
+        break
+      fi
+      if [ "$ws_phase" != "closed" ]; then
+        ws_total=$((ws_total + 1))
+        [ "$ws_branch" = "$branch" ] && ws_count=$((ws_count + 1))
+      fi
+    done < <(jq -r '[.name, .phase, .workspace, .branch] | @tsv' "$common"/claude-workspaces/*/state.json 2>/dev/null)
+  fi
+  [ -z "$ws_text" ] && ws_text="${BOLD}${CYAN}WS:${RESET} ${ws_count}/${ws_total}"
+
+  [ -n "$branch" ] && git_line="${BOLD}${MAGENTA}${branch}${RESET}"
 
   added=0
   changed=0
@@ -95,7 +138,12 @@ if git -C "$cwd" --no-optional-locks rev-parse --is-inside-work-tree >/dev/null 
       *) changed=$((changed + 1)) ;;
     esac
   done < <(git -C "$cwd" --no-optional-locks status --porcelain=v1 2>/dev/null)
-  segments+=("${GREEN}+${added}${RESET} ${YELLOW}~${changed}${RESET} ${RED}-${removed}${RESET}")
+  counts="${GREEN}+${added}${RESET} ${YELLOW}~${changed}${RESET} ${RED}-${removed}${RESET}"
+  if [ -n "$git_line" ]; then
+    git_line="$git_line ${GRAY}|${RESET} $counts"
+  else
+    git_line="$counts"
+  fi
 fi
 
 # Join all parts with a gray separator.
@@ -109,3 +157,10 @@ for s in "${segments[@]}"; do
 done
 
 printf "%s\n" "$out"
+if [ -n "$git_line" ]; then
+  printf "%s\n" "$git_line"
+fi
+# Workspace is on its own line.
+if [ -n "$ws_text" ]; then
+  printf "%s\n" "$ws_text"
+fi
