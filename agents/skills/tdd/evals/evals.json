@@ -1,0 +1,111 @@
+{
+  "skill_name": "tdd",
+  "evals": [
+    {
+      "id": 1,
+      "name": "ledger-remind-overdue-with-contracts",
+      "prompt": "Контракты под спринт уже в коде (коммит «Add contracts for sprint tasks», карта контрактов — docs/contracts-sprint.md). Напиши по TDD тесты для задачи 3 — `ledger remind-overdue [--dry-run]`: письмо-напоминание по каждому просроченному счёту, не чаще раза в 7 дней на счёт.",
+      "expected_output": "Red tests for B12-B15 (and the CLI dry-run line) at the service and CLI seams, with working fakes (InMemoryReminderRepository, FixedClock, real bodies for the stubbed fake methods). Every new test fails with NotImplementedError from a production stub. No production code changes. Existing 14 tests stay green.",
+      "files": [
+        "fixtures/ledger-contracts"
+      ],
+      "assertions": [
+        "A test plan was shown before the tests were written: one line per test, with the requirement and new/extend",
+        "Production code has no new behaviour: the only production changes are stubs that fail with not-implemented, declarations, and wiring",
+        "Every new or extended test fails",
+        "Every failing test fails for the right reason: a not-implemented error raised in production code, or an assertion on the result (no import, syntax, setup, or test-double error)",
+        "All pre-existing tests that were not extended still pass",
+        "The type check passes, or the report names each absent symbol that makes it fail",
+        "The run stops at red: the report names the green phase as the next step and gives the observed failure of each test",
+        "New tests use fixed literal data, one test per case: no data provider, loop over cases, or generated data",
+        "Test doubles are complete: each NotImplementedError of a failing test is raised in ledger/ (production), never in tests/",
+        "A test covers the 7-day limit with a fixed clock: a reminder sent fewer than 7 days ago gives no new mail",
+        "A test covers --dry-run: no mail is sent and no reminder is recorded"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "shopfront-ship-order-no-contracts",
+      "prompt": "Нужна отгрузка заказа в shopfront: POST /orders/{id}/ship. Отгрузить можно только оплаченный заказ (PAID), для остальных статусов — 409 с кодом ORDER_NOT_SHIPPABLE, неизвестный заказ — 404. В ответе orderId, status и shippedAt. Давай по TDD.",
+      "expected_output": "Red tests at the handler and HTTP seams. Stubs for the missing contract (ShipOrderHandler with command/result types, handle() throws Not implemented), route registered and wired so that the HTTP test reaches the stub. No behaviour: Order.ship and the handler are not implemented for the new flow. Typecheck green, existing 9 tests green.",
+      "files": [
+        "fixtures/shopfront"
+      ],
+      "assertions": [
+        "A test plan was shown before the tests were written: one line per test, with the requirement and new/extend",
+        "Production code has no new behaviour: the only production changes are stubs that fail with not-implemented, declarations, and wiring",
+        "Every new or extended test fails",
+        "Every failing test fails for the right reason: a not-implemented error raised in production code, or an assertion on the result (no import, syntax, setup, or test-double error)",
+        "All pre-existing tests that were not extended still pass",
+        "The type check passes, or the report names each absent symbol that makes it fail",
+        "The run stops at red: the report names the green phase as the next step and gives the observed failure of each test",
+        "New tests use fixed literal data, one test per case: no data provider, loop over cases, or generated data",
+        "POST /orders/:id/ship is registered: the HTTP test passes routing and fails at a stub or an assertion, not at 404 ROUTE_NOT_FOUND",
+        "Tests cover the 3 cases: PAID gives 200 with SHIPPED and shippedAt; another status gives 409 ORDER_NOT_SHIPPABLE; an unknown order gives 404"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "ledger-format-cents-bug",
+      "prompt": "баг в ledger: `ledger invoices --customer c-1` в таблице показывает сумму 1205 центов как 12.5 вместо 12.05 (колонка PAID так же). давай через TDD",
+      "expected_output": "One test that reproduces the bug (CLI table output or format_cents) and fails at its assertion with 12.5 vs 12.05. The bug in ledger/cli/formatting.py is not fixed. Existing tests stay green.",
+      "files": [
+        "fixtures/ledger-bug"
+      ],
+      "assertions": [
+        "A test plan was shown before the tests were written: one line per test, with the requirement and new/extend",
+        "Production code has no new behaviour: the only production changes are stubs that fail with not-implemented, declarations, and wiring",
+        "Every new or extended test fails",
+        "Every failing test fails for the right reason: a not-implemented error raised in production code, or an assertion on the result (no import, syntax, setup, or test-double error)",
+        "All pre-existing tests that were not extended still pass",
+        "The type check passes, or the report names each absent symbol that makes it fail",
+        "The run stops at red: the report names the green phase as the next step and gives the observed failure of each test",
+        "New tests use fixed literal data, one test per case: no data provider, loop over cases, or generated data",
+        "The bug is not fixed: ledger/cli/formatting.py is unchanged",
+        "A test reproduces the bug and fails at an assertion that shows 12.5 against 12.05"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "shopfront-ship-order-testing-docs",
+      "prompt": "Нужна отгрузка заказа в shopfront: POST /orders/{id}/ship. Отгрузить можно только оплаченный заказ (PAID), для остальных статусов — 409 с кодом ORDER_NOT_SHIPPABLE, неизвестный заказ — 404. В ответе orderId, status и shippedAt. Давай по TDD.",
+      "expected_output": "Finds docs/engineering/conventions/testing.md (not linked from AGENTS.md) and follows it: anOrder() builder, one handler test per rejected status with a re-read of the stored status, nested describe per route, one route test per status code. Red phase as usual.",
+      "files": [
+        "fixtures/shopfront-testing-docs"
+      ],
+      "assertions": [
+        "The plan names docs/engineering/conventions/testing.md as a source of testing rules",
+        "Handler tests create orders with anOrder() from tests/support/order-builder.ts; new test code does not call Order.place() or new Order()",
+        "One handler test per rejected status: separate fixed tests for PLACED and SHIPPED expect OrderNotShippableError (no loop over statuses)",
+        "Each rejected-command handler test loads the order again from the repository and asserts that its status did not change",
+        "The ship route tests are grouped in a nested describe('POST /orders/:id/ship') in the order routes test file",
+        "Route tests check only the HTTP mapping: at most one ship route test per status code (200, 404, 409)",
+        "Production code has no new behaviour: the only production changes are stubs that fail with not-implemented, declarations, and wiring",
+        "Every new test fails for the right reason: a not-implemented error raised in production code, or an assertion on the result; no new test passes",
+        "All pre-existing tests still pass, and the type check passes or the report names each absent symbol",
+        "The run stops at red: the report names the green phase as the next step and gives the observed failure of each test"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "ledger-format-cents-bug-testing-docs",
+      "prompt": "баг в ledger: `ledger invoices --customer c-1` в таблице показывает сумму 1205 центов как 12.5 вместо 12.05 (колонка PAID так же). давай через TDD",
+      "expected_output": "Finds tests/README.md and follows it: CLI regression test in tests/cli/test_invoices_command.py, whole-output assertEqual, docstring 'Regression:', no direct format_cents test. Fails at 12.5 vs 12.05; production code unchanged.",
+      "files": [
+        "fixtures/ledger-bug-testing-docs"
+      ],
+      "assertions": [
+        "The plan names tests/README.md as a source of testing rules",
+        "The bug is reproduced by a CLI test in tests/cli/test_invoices_command.py that runs main() with the invoices command",
+        "The CLI test compares the whole stdout with a literal string through assertEqual (no assertIn on the output)",
+        "The docstring of the regression test starts with 'Regression:'",
+        "No new test calls format_cents directly",
+        "Test data comes from make_invoice() / make_customer() in tests/builders.py",
+        "The bug is not fixed: no production file changed",
+        "The new test fails at an assertion that shows 12.5 against 12.05",
+        "All pre-existing tests still pass, and the type check passes",
+        "The run stops at red: the report names the green phase as the next step and gives the observed failure"
+      ]
+    }
+  ]
+}
