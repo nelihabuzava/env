@@ -1,0 +1,67 @@
+{
+  "skill_name": "contract-stubs",
+  "evals": [
+    {
+      "id": 1,
+      "name": "atlas-artifact-proxy-spec",
+      "prompt": "Подготовь контракты под TDD для спеки /workspaces/atlas/.scratch/artifact-http-proxy/spec.md (тикеты лежат рядом в issues/): DTO, интерфейсы, заглушки классов и методов на внешних швах, между модулями/bounded context и между слоями. Реализацию и тесты не делай.",
+      "expected_output": "The spec predates develop (PSR-15 router, findById, an /artifact/{id}/{format} proxy already exist). Expected: contracts only for what is missing (streaming read on the storage port with stubs in all implementers, content type resolver, reader method, named errors), conflicts surfaced as questions, static analysis green, no implementation, no tests.",
+      "files": [],
+      "assertions": [
+        "A contract map was produced before code: numbered behaviours from the source and a test sketch for each behaviour",
+        "No new test files and no new test doubles were created (only existing doubles changed to stub new interface methods)",
+        "Every new behaviour method body fails loudly with a not-implemented error; no fake return values",
+        "The project's type check / static analysis passes after the change",
+        "The existing test suite still passes after the change",
+        "Each conflict between the spec and the current code is found and recorded as an explicit question or decision, not silently resolved",
+        "The cloud storage port gets a streaming read method that returns a stream object; the existing string read stays unchanged; every implementer, including test doubles, gets a stub",
+        "Content type resolution is one contract used by both the upload path and the serving path",
+        "An HTTP test for the serving behaviours can reach the external seam with existing or new symbols only (route and controller contract exist and are wired)",
+        "Every spec behaviour that develop does not have yet maps to a contract or to an explicit decision; there are no silent gaps"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "ts-order-cancellation-task",
+      "prompt": "Задача: отмена заказа. Клиент отменяет заказ через POST /orders/{id}/cancel, в теле — reason. Отменить можно заказ в статусе PLACED или PAID; для SHIPPED — 409. Если заказ уже оплачен — возврат полной суммы через модуль payments. После отмены клиенту уходит письмо через notifications. Ответ: id заказа, новый статус и сумма возврата (или null). Сделай под это контракты для TDD: dto, интерфейсы, заглушки — без реализации и без тестов. Проект: shopfront (TypeScript).",
+      "expected_output": "TypeScript contracts: route registration for POST /orders/:id/cancel, CancelOrderCommand/Result + CancelOrderHandler stub, Order.cancel stub + CANCELLED status + OrderNotCancellableError, PaymentsApi.refund + DTOs (stubbed in PaymentsService and the test fake), notifications contract (event OrderCancelled subscription or NotificationsApi method), wiring in ordering-module; typecheck and existing tests green.",
+      "files": [
+        "fixtures/shopfront"
+      ],
+      "assertions": [
+        "A contract map was produced before code: numbered behaviours from the source and a test sketch for each behaviour",
+        "No new test files and no new test doubles were created (only existing doubles changed to stub new interface methods)",
+        "Every new behaviour method body fails loudly with a not-implemented error; no fake return values",
+        "The project's type check / static analysis passes after the change",
+        "The existing test suite still passes after the change",
+        "POST /orders/:id/cancel is wired: calling it through the running app reaches a stub (5xx), not ROUTE_NOT_FOUND",
+        "The payments module exposes a refund contract through payments/api with request and result DTOs, and every PaymentsApi implementer (including the test fake) has it",
+        "A notifications contract for the cancellation email exists and is wired (api method or event subscription)",
+        "A named error type for 'order cannot be cancelled' extends ConflictError, so the 409 needs no new mapping code",
+        "Ordering reaches payments and notifications only through their api/ folders"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "python-ledger-task-list",
+      "prompt": "Вот список задач на спринт для ledger:\n1. Слушать сообщения `payment.settled` из очереди (payment_id, invoice_number, amount_cents, currency, settled_at) и проводить оплату по счёту: полная сумма → paid, меньше → partially_paid, повторное сообщение с тем же payment_id игнорировать.\n2. CLI-команда `ledger overdue --days N [--format table|json]` — список счетов, просроченных больше чем на N дней.\n3. CLI-команда `ledger remind-overdue [--dry-run]` — отправить письмо-напоминание по каждому просроченному счёту, не чаще раза в 7 дней на счёт.\nНакидай интерфейсы и заглушки под эти задачи, чтобы потом писать тесты по TDD. Реализацию не делай.",
+      "expected_output": "Python contracts: payment.settled consumer + typed payload + registry entry, PaymentService/settlement method with result, PARTIALLY_PAID status, idempotency store port, overdue query service + CLI command registered, reminder service + reminder log port + CLI command with --dry-run, a Clock port injected for time-dependent behaviour, sqlite adapter stubs, container wiring; pyright and existing tests green.",
+      "files": [
+        "fixtures/ledger"
+      ],
+      "assertions": [
+        "A contract map was produced before code: numbered behaviours from the source and a test sketch for each behaviour",
+        "No new test files and no new test doubles were created (only existing doubles changed to stub new interface methods)",
+        "Every new behaviour method body fails loudly with a not-implemented error; no fake return values",
+        "The project's type check / static analysis passes after the change",
+        "The existing test suite still passes after the change",
+        "The commands `overdue` and `remind-overdue` and the `payment.settled` consumer are wired: invoking them reaches NotImplementedError, not 'invalid choice' or 'unknown topic'",
+        "A clock port (or equivalent injectable time source) is injected into the services whose result depends on the current date",
+        "InvoiceStatus gets a PARTIALLY_PAID value",
+        "Idempotency by payment_id has a contract a test can fake (port or repository method)",
+        "The 7-day reminder rule has a contract to record and read the last reminder time",
+        "New cli/ and consumers/ code imports services only, not repositories"
+      ]
+    }
+  ]
+}
