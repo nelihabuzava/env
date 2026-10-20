@@ -106,10 +106,10 @@ if git -C "$cwd" --no-optional-locks rev-parse --is-inside-work-tree >/dev/null 
   # Workspace skill: state files are in <git-common-dir>/claude-workspaces/<name>/state.json.
   # If the session folder is inside a workspace, show its name and phase.
   # The workspace HEAD is detached, so show the workspace branch from state.json, not the commit hash.
-  # If not, show open (not closed) workspaces as <current branch>/<total>.
+  # If not, show open (not closed) workspace names, or "N workspaces" when there are 4 or more.
   common=$(git -C "$cwd" --no-optional-locks rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
-  ws_count=0
   ws_total=0
+  ws_names=()
   if [ -n "$common" ] && compgen -G "$common/claude-workspaces/*/state.json" >/dev/null; then
     while IFS=$'\t' read -r ws_name ws_phase ws_path ws_branch; do
       if [[ "$cwd/" == "$ws_path/"* ]]; then
@@ -119,11 +119,21 @@ if git -C "$cwd" --no-optional-locks rev-parse --is-inside-work-tree >/dev/null 
       fi
       if [ "$ws_phase" != "closed" ]; then
         ws_total=$((ws_total + 1))
-        [ "$ws_branch" = "$branch" ] && ws_count=$((ws_count + 1))
+        ws_names+=("$ws_name")
       fi
     done < <(jq -r '[.name, .phase, .workspace, .branch] | @tsv' "$common"/claude-workspaces/*/state.json 2>/dev/null)
   fi
-  [ -z "$ws_text" ] && ws_text="${BOLD}${CYAN}WS:${RESET} ${ws_count}/${ws_total}"
+  if [ -z "$ws_text" ]; then
+    if [ "$ws_total" -eq 0 ]; then
+      ws_list="${GRAY}--${RESET}"
+    elif [ "$ws_total" -ge 4 ]; then
+      ws_list="${ws_total} workspaces"
+    else
+      ws_list=$(IFS=,; echo "${ws_names[*]}")
+      ws_list=${ws_list//,/, }
+    fi
+    ws_text="${BOLD}${CYAN}WS:${RESET} ${ws_list}"
+  fi
 
   [ -n "$branch" ] && git_line="${BOLD}${MAGENTA}${branch}${RESET}"
 
