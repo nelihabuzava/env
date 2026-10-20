@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Workspace: a git worktree copy of the current branch. Work moves between it and the main folder by handoffs.
 
-Commands: list (alias: status), scan, configure, new (alias: create), switch, review, rework, close. Run from inside the repository.
+Commands: list (alias: status), scan, configure, new (alias: create), switch, review, rework, sync, close. Run from inside the repository.
 Exit codes: 0 done, 1 error, 2 conflict (nothing changed), 3 first `new` needs `configure`,
 4 no --name: the user chooses the workspace from the list (nothing changed).
 
@@ -103,8 +103,9 @@ def describe(st):
     return f"{st['name']}: phase={st['phase']} branch={st['branch']} path={st['workspace']}{here}"
 
 
-def pick(main, name, handoff=True):
-    """The named workspace. Without a name, the open workspaces that fit go to the user to choose,
+def pick(main, name, handoff=True, use_current=False):
+    """The named workspace. Without a name and with use_current, the open workspace of the session folder:
+    the agent works in it, so the user means it. Otherwise the open workspaces that fit go to the user to choose,
     also when only one fits: the commands are dangerous (close removes the workspace), so the script never guesses.
 
     A handoff takes only workspaces of the current branch, because sync stops on a different branch.
@@ -115,8 +116,12 @@ def pick(main, name, handoff=True):
             if st["name"] == name:
                 return st
         raise Fail(f"no workspace '{name}'")
-    branch = current_branch(main)
     open_states = [st for st in states if st["phase"] != "closed"]
+    if use_current:
+        for st in open_states:
+            if inside(Path.cwd(), st["workspace"]):
+                return st
+    branch = current_branch(main)
     fit = [st for st in open_states if not handoff or st["branch"] == branch]
     if fit:
         raise Choose(sorted(fit, key=lambda st: (not inside(Path.cwd(), st["workspace"]), st["branch"] != branch)))
@@ -125,6 +130,15 @@ def pick(main, name, handoff=True):
     raise Fail(f"no open workspace for branch '{branch}', only: "
                + ", ".join(f"{st['name']} ({st['branch']})" for st in open_states)
                + ". Switch back to the branch of the workspace first.")
+
+
+def current(main):
+    """The open workspace of the session folder. review, rework and sync run only there: they do not move the session."""
+    for st in all_states(main):
+        if st["phase"] != "closed" and inside(Path.cwd(), st["workspace"]):
+            return st
+    raise Fail("the session is not in a workspace. review, rework and sync run only in the workspace of the agent. "
+               "To move the session to a workspace, use switch.")
 
 
 def excludes(main):
@@ -433,11 +447,19 @@ def cmd_new(main, name):
 
 
 def cmd_switch(main, st):
+    """The agent continues in the workspace. A handoff needs the main folder on the workspace branch:
+    on a different branch, only the phase changes."""
+    branch = current_branch(main)
+    if branch == st["branch"]:
+        return sync(st, "working")
     ws = Path(st["workspace"])
     if not ws.is_dir():
         raise Fail(f"workspace folder is missing: {ws}")
-    print(f"workspace '{st['name']}' phase: {st['phase']}, no handoff, nothing changed")
-    print(f"  session folder: {ws if st['phase'] == 'working' else main}")
+    st["phase"] = "working"
+    save(st)
+    print(f"no handoff: main folder is on '{branch}', the workspace started from '{st['branch']}'. Files not changed.")
+    print(f"workspace '{st['name']}' phase: working")
+    print(f"  main folder: {main}\n  workspace:   {ws}")
     return 0
 
 
@@ -482,11 +504,12 @@ def main():
     p = sub.add_parser("configure", help="save the ignored paths that new does not copy")
     p.add_argument("--exclude", action="append", default=[], metavar="PATH")
     sub.add_parser("new", aliases=["create"], help="create a workspace from the current branch").add_argument("--name")
-    for cmd, text in [("switch", "show the session folder of a workspace, no handoff"),
-                      ("review", "handoff to the main folder"),
-                      ("rework", "handoff to the workspace"),
+    for cmd, text in [("switch", "handoff to the workspace; no handoff if the main folder is on a different branch"),
                       ("close", "last handoff, then remove the workspace")]:
         sub.add_parser(cmd, help=text).add_argument("--name")
+    sub.add_parser("review", help="handoff to the main folder, run in the workspace")
+    sub.add_parser("rework", help="handoff to the workspace, run in the workspace")
+    sub.add_parser("sync", help="the same handoff as rework, run in the workspace")
     args = parser.parse_args()
 
     try:
@@ -500,12 +523,12 @@ def main():
             return cmd_configure(root, args.exclude)
         if args.cmd in ("new", "create"):
             return cmd_new(root, args.name)
-        st = pick(root, args.name, handoff=args.cmd != "switch")
+        if args.cmd in ("review", "rework", "sync"):
+            return sync(current(root), "review" if args.cmd == "review" else "working")
+        st = pick(root, args.name, handoff=args.cmd == "close", use_current=args.cmd == "switch")
         if args.cmd == "switch":
             return cmd_switch(root, st)
-        if args.cmd == "close":
-            return cmd_close(root, st)
-        return sync(st, "review" if args.cmd == "review" else "working")
+        return cmd_close(root, st)
     except Choose as e:
         print("CHOOSE: no --name. Ask the user which workspace, "
               "then run the same command again with --name. Nothing changed.")

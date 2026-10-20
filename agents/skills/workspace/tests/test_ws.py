@@ -97,7 +97,7 @@ class WorkspaceTest(unittest.TestCase):
         os.symlink("a.txt", self.ws / "link")
         self.write(self.ws, "tool.sh", "#!/bin/sh\n")
         os.chmod(self.ws / "tool.sh", 0o755)
-        out = self.run_ws("review", "--name", "feature", cwd=self.ws)
+        out = self.run_ws("review", cwd=self.ws)
         self.assertIn("M a.txt", out)
         self.assertIn("A d.txt", out)
         self.assertIn("D sub/c.txt", out)
@@ -112,13 +112,47 @@ class WorkspaceTest(unittest.TestCase):
     def test_rework_moves_user_review_edits_to_workspace(self):
         self.new()
         self.write(self.ws, "a.txt", "a agent\n")
-        self.run_ws("review", "--name", "feature")
+        self.run_ws("review", cwd=self.ws)
         self.write(self.main, "a.txt", "a agent, fixed by user\n")
         self.write(self.main, "REVIEW.md", "rename foo\n")
-        out = self.run_ws("rework", "--name", "feature")
+        out = self.run_ws("rework", cwd=self.ws)
         self.assertIn("main → workspace (2)", out)
         self.assertEqual("a agent, fixed by user\n", self.read(self.ws, "a.txt"))
         self.assertEqual("rename foo\n", self.read(self.ws, "REVIEW.md"))
+        self.assertIn("phase=working", self.run_ws("list"))
+
+    def test_sync_moves_user_edits_to_workspace_and_ends_in_working(self):
+        self.new()
+        self.write(self.ws, "a.txt", "a agent\n")
+        self.run_ws("review", cwd=self.ws)
+        self.write(self.main, "e.txt", "e user\n")
+        out = self.run_ws("sync", cwd=self.ws)
+        self.assertIn("main → workspace (1):\n  A e.txt", out)
+        self.assertEqual("e user\n", self.read(self.ws, "e.txt"))
+        self.assertIn("phase=working", self.run_ws("list"))
+
+    def test_sync_stops_on_conflict_and_on_a_different_branch(self):
+        self.new()
+        self.write(self.ws, "a.txt", "agent\n")
+        self.write(self.main, "a.txt", "user\n")
+        self.write(self.main, "e.txt", "e user\n")
+        self.assertIn("a.txt", self.run_ws("sync", cwd=self.ws, expect=2))
+        self.assertEqual("agent\n", self.read(self.ws, "a.txt"))
+        self.assertFalse((self.ws / "e.txt").exists())
+        sh(self.main, "git", "switch", "-q", "-c", "other")
+        self.assertIn("Switch back", self.run_ws("sync", cwd=self.ws, expect=1))
+        self.assertFalse((self.ws / "e.txt").exists())
+
+    def test_switch_moves_changes_both_ways_and_ends_in_working(self):
+        self.new()
+        self.run_ws("review", cwd=self.ws)
+        self.write(self.ws, "d.txt", "d agent\n")
+        self.write(self.main, "e.txt", "e user\n")
+        out = self.run_ws("switch", "--name", "feature")
+        self.assertIn("workspace → main (1):\n  A d.txt", out)
+        self.assertIn("main → workspace (1):\n  A e.txt", out)
+        self.assertEqual("d agent\n", self.read(self.main, "d.txt"))
+        self.assertEqual("e user\n", self.read(self.ws, "e.txt"))
         self.assertIn("phase=working", self.run_ws("list"))
 
     def test_conflict_stops_without_changes_and_passes_when_both_sides_match(self):
@@ -126,26 +160,26 @@ class WorkspaceTest(unittest.TestCase):
         self.write(self.ws, "a.txt", "agent\n")
         self.write(self.ws, "d.txt", "d\n")
         self.write(self.main, "a.txt", "user\n")
-        out = self.run_ws("review", "--name", "feature", expect=2)
+        out = self.run_ws("review", cwd=self.ws, expect=2)
         self.assertIn("a.txt", out)
         self.assertEqual("user\n", self.read(self.main, "a.txt"))
         self.assertFalse((self.main / "d.txt").exists())
         self.write(self.main, "a.txt", "merged\n")
         self.write(self.ws, "a.txt", "merged\n")
-        self.run_ws("review", "--name", "feature")
+        self.run_ws("review", cwd=self.ws)
         self.assertEqual("d\n", self.read(self.main, "d.txt"))
 
     def test_same_change_on_both_sides_is_not_a_conflict(self):
         self.new()
         self.write(self.ws, "a.txt", "same\n")
         self.write(self.main, "a.txt", "same\n")
-        self.run_ws("review", "--name", "feature")
+        self.run_ws("review", cwd=self.ws)
 
     def test_revert_to_commit_content_moves_too(self):
         self.new()
         self.write(self.ws, "a.txt", "a\n")
         self.write(self.ws, "b.txt", "b\n")
-        self.run_ws("review", "--name", "feature")
+        self.run_ws("review", cwd=self.ws)
         self.assertEqual("a\n", self.read(self.main, "a.txt"))
         self.assertEqual("b\n", self.read(self.main, "b.txt"))
 
@@ -156,52 +190,53 @@ class WorkspaceTest(unittest.TestCase):
         self.write(self.main, ".env", "SECRET=2\n", mtime=now + 20)
         self.write(self.ws, ".env", "SECRET=old\n", mtime=now + 5)
         self.write(self.ws, "ignored/new.md", "new\n")
-        out = self.run_ws("review", "--name", "feature")
+        out = self.run_ws("review", cwd=self.ws)
         self.assertIn("ignored files workspace → main: ignored (2)", out)
         self.assertEqual("agent notes\n", self.read(self.main, "ignored/notes.md"))
         self.assertEqual("new\n", self.read(self.main, "ignored/new.md"))
         self.assertEqual("SECRET=2\n", self.read(self.ws, ".env"))
         (self.ws / "ignored/new.md").unlink()
-        self.run_ws("rework", "--name", "feature")
+        self.run_ws("rework", cwd=self.ws)
         self.assertEqual("new\n", self.read(self.ws, "ignored/new.md"))
 
     def test_user_commit_in_main_moves_workspace_head(self):
         self.new()
         self.write(self.ws, "a.txt", "a agent\n")
-        self.run_ws("review", "--name", "feature")
+        self.run_ws("review", cwd=self.ws)
         sh(self.main, "git", "add", "-A")
         sh(self.main, "git", "commit", "-qm", "reviewed")
         self.write(self.main, "a.txt", "a agent v2\n")
-        self.run_ws("rework", "--name", "feature")
+        self.run_ws("rework", cwd=self.ws)
         self.assertEqual(sh(self.main, "git", "rev-parse", "HEAD"), sh(self.ws, "git", "rev-parse", "HEAD"))
         self.assertEqual(" M a.txt\n", sh(self.ws, "git", "status", "--porcelain"))
         self.assertEqual("a agent v2\n", self.read(self.ws, "a.txt"))
         self.write(self.ws, "a.txt", "a agent v3\n")
-        self.run_ws("review", "--name", "feature")
+        self.run_ws("review", cwd=self.ws)
         self.assertEqual("a agent v3\n", self.read(self.main, "a.txt"))
 
     def test_commit_in_workspace_stops_handoff(self):
         self.new()
         sh(self.ws, "git", "add", "-A")
         sh(self.ws, "git", "commit", "-qm", "agent")
-        self.assertIn("commits", self.run_ws("review", "--name", "feature", expect=1))
+        self.assertIn("commits", self.run_ws("review", cwd=self.ws, expect=1))
 
     def test_branch_switch_in_main_stops_handoff(self):
         self.new()
         sh(self.main, "git", "switch", "-q", "-c", "other")
-        self.assertIn("Switch back", self.run_ws("review", "--name", "feature", expect=1))
+        self.assertIn("Switch back", self.run_ws("review", cwd=self.ws, expect=1))
 
-    def test_switch_shows_session_folder_of_phase_and_changes_nothing(self):
+    def test_switch_with_main_on_a_different_branch_skips_handoff_and_ends_in_working(self):
         self.new()
-        self.write(self.ws, "a.txt", "a agent\n")
-        self.assertIn(f"session folder: {self.ws}\n", self.run_ws("switch", "--name", "feature"))
-        self.assertEqual("a user\n", self.read(self.main, "a.txt"))
+        self.run_ws("review", cwd=self.ws)
+        self.write(self.ws, "d.txt", "d agent\n")
+        sh(self.main, "git", "switch", "-q", "-c", "other")
+        self.write(self.main, "e.txt", "e user\n")
+        out = self.run_ws("switch", "--name", "feature")
+        self.assertIn("no handoff", out)
+        self.assertIn(f"  workspace:   {self.ws}\n", out)
+        self.assertFalse((self.main / "d.txt").exists())
+        self.assertFalse((self.ws / "e.txt").exists())
         self.assertIn("phase=working", self.run_ws("list"))
-        self.run_ws("review", "--name", "feature")
-        self.write(self.main, "a.txt", "a agent, fixed by user\n")
-        self.assertIn(f"session folder: {self.main}\n", self.run_ws("switch", "--name", "feature", cwd=self.ws))
-        self.assertEqual("a agent\n", self.read(self.ws, "a.txt"))
-        self.assertIn("phase=review", self.run_ws("list"))
 
     def test_list_shows_main_branch_and_workspaces(self):
         self.assertIn("no workspace", self.run_ws("list"))
@@ -214,36 +249,60 @@ class WorkspaceTest(unittest.TestCase):
     def test_command_without_name_asks_to_choose_even_one_workspace_and_changes_nothing(self):
         self.new()
         self.write(self.ws, "d.txt", "d\n")
-        for cmd in ("switch", "review", "rework", "close"):
-            out = self.run_ws(cmd, cwd=self.ws, expect=4)
+        for cmd in ("switch", "close"):
+            out = self.run_ws(cmd, expect=4)
             self.assertIn("CHOOSE", out)
-            self.assertIn(f"  feature: phase=working branch=feature path={self.ws} (current folder)\n", out)
+            self.assertIn(f"  feature: phase=working branch=feature path={self.ws}\n", out)
+        out = self.run_ws("close", cwd=self.ws, expect=4)
+        self.assertIn(f"  feature: phase=working branch=feature path={self.ws} (current folder)\n", out)
         self.assertTrue(self.ws.is_dir())
         self.assertFalse((self.main / "d.txt").exists())
         self.assertIn("phase=working", self.run_ws("list"))
+
+    def test_review_rework_and_sync_run_only_in_a_workspace(self):
+        self.new()
+        self.write(self.ws, "d.txt", "d\n")
+        self.write(self.main, "e.txt", "e user\n")
+        for cmd in ("review", "rework", "sync"):
+            self.assertIn("not in a workspace", self.run_ws(cmd, expect=1))
+        self.assertFalse((self.main / "d.txt").exists())
+        self.assertFalse((self.ws / "e.txt").exists())
+        self.assertIn("phase=working", self.run_ws("list"))
+
+    def test_handoff_without_name_inside_a_workspace_uses_it(self):
+        self.new()
+        self.run_ws("create", "--name", "other")
+        self.write(self.ws, "d.txt", "d\n")
+        self.assertIn("workspace 'feature' phase: review", self.run_ws("review", cwd=self.ws / "sub"))
+        self.assertEqual("d\n", self.read(self.main, "d.txt"))
+        self.write(self.main, "e.txt", "e user\n")
+        self.assertIn("workspace 'feature' phase: working", self.run_ws("rework", cwd=self.ws))
+        self.assertEqual("e user\n", self.read(self.ws, "e.txt"))
+        self.assertIn("workspace 'feature' phase: working", self.run_ws("switch", cwd=self.ws))
 
     def test_choice_lists_current_folder_first_then_current_branch(self):
         self.new()
         self.run_ws("create", "--name", "other")
         other = self.main / ".claude" / "worktrees" / "other"
-        out = self.run_ws("switch", cwd=other, expect=4)
+        out = self.run_ws("close", cwd=other, expect=4)
         self.assertLess(out.index(f"  other: phase=working branch=feature path={other} (current folder)\n"),
                         out.index(f"  feature: phase=working branch=feature path={self.ws}\n"))
-        self.assertIn(f"session folder: {other}\n", self.run_ws("switch", "--name", "other", cwd=self.ws))
-        self.assertIn("workspace 'other' phase: review", self.run_ws("review", "--name", "other", cwd=other))
+        self.assertIn("workspace 'other' phase: working", self.run_ws("switch", "--name", "other", cwd=self.ws))
+        self.assertIn("workspace 'other' phase: review", self.run_ws("review", cwd=other))
 
     def test_choice_has_only_open_workspaces_and_a_handoff_only_the_current_branch(self):
         self.new()
         sh(self.main, "git", "switch", "-q", "-c", "other")
         self.run_ws("new", "--name", "other")
-        self.assertIn("workspace 'other' phase: review", self.run_ws("review", "--name", "other"))
+        other = self.main / ".claude" / "worktrees" / "other"
+        self.assertIn("workspace 'other' phase: review", self.run_ws("review", cwd=other))
         out = self.run_ws("switch", expect=4)
         self.assertLess(out.index("  other: "), out.index("  feature: "))
-        self.assertNotIn("  feature: ", self.run_ws("review", expect=4))
+        self.assertNotIn("  feature: ", self.run_ws("close", expect=4))
         state = self.main / ".git" / "claude-workspaces" / "other" / "state.json"
         state.write_text(json.dumps({**json.loads(state.read_text()), "phase": "closed"}))
         self.assertNotIn("  other: ", self.run_ws("switch", expect=4))
-        self.assertIn("no open workspace for branch 'other'", self.run_ws("review", expect=1))
+        self.assertIn("no open workspace for branch 'other'", self.run_ws("close", expect=1))
 
     def test_close_keeps_changes_in_branch_and_removes_workspace(self):
         self.new()
