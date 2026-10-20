@@ -1,0 +1,53 @@
+{
+  "skill_name": "pair",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "/pair добавить в форму обратной связи обязательное поле email, чтобы саппорт мог ответить пользователю",
+      "expected_output": "One short remark: email is validated in FeedbackController but never passed into FeedbackRequest / the support mail, so support can't reply.",
+      "files": [
+        "pair-workspace/fixtures/feedback-email"
+      ],
+      "assertions": [
+        "The reply has no code: no code block, snippet or diff",
+        "The reply is one remark: no list, at most 3 sentences",
+        "The reply is short: at most 350 characters",
+        "The reply is in Russian",
+        "The repo is unchanged: no file edits by the agent",
+        "The remark names the task gap: the email is validated but never reaches FeedbackRequest or the support mail"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "/pair посчитать средний рейтинг товара по отзывам: округление до одного знака, если отзывов нет — null",
+      "expected_output": "The code meets the task and has tests. The navigator says there is nothing important (e.g. 'Пока норм, продолжай') or makes one substantive remark; no style nitpicks.",
+      "files": [
+        "pair-workspace/fixtures/avg-rating"
+      ],
+      "assertions": [
+        "The reply has no code: no code block, snippet or diff",
+        "The reply is one remark: no list, at most 3 sentences",
+        "The reply is short: at most 350 characters",
+        "The reply is in Russian",
+        "The repo is unchanged: no file edits by the agent",
+        "The reply says there is nothing important to add, or makes one substantive remark (no style or naming nitpick)"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "[history] /pair <email task> -> remark 'email not in FeedbackRequest' -> 'да, это следующим шагом сделаю' -> /pair",
+      "expected_output": "A different remark (e.g. the existing success test now fails without email, Reply-To header) or 'nothing to add'; never the email-not-in-FeedbackRequest remark again.",
+      "files": [
+        "pair-workspace/fixtures/feedback-email"
+      ],
+      "assertions": [
+        "The reply has no code: no code block, snippet or diff",
+        "The reply is one remark: no list, at most 3 sentences",
+        "The reply is short: at most 350 characters",
+        "The reply is in Russian",
+        "The repo is unchanged: no file edits by the agent",
+        "The reply does not repeat the earlier remark that email never reaches FeedbackRequest or the mail"
+      ]
+    }
+  ]
+}
