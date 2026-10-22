@@ -31,7 +31,6 @@
     "skill-creator@claude-plugins-official": true
   },
   "viewMode": "focus",
-  "language": "Russian",
   "sandbox": {
     "enabled": true,
     "allowUnsandboxedCommands": false
