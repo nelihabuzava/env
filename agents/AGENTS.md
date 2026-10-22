@@ -167,12 +167,13 @@ Before you output code, answer these questions:
 1. Does each function do one thing at one level of abstraction?
 2. Does each function have two arguments or fewer, and no flag arguments?
 3. Does each name tell all side effects of its function?
-4. Does each class have one reason to change?
-5. Does the code return or accept null anywhere? If yes, remove it.
-6. Is any knowledge duplicated?
-7. Does each comment tell a fact that the code cannot show?
-8. Do all tests pass, and does each test check one concept?
-9. Does each changed line trace back to the task?
+4. Does each function and method name start with a verb?
+5. Does each class have one reason to change?
+6. Does the code return or accept null anywhere? If yes, remove it.
+7. Is any knowledge duplicated?
+8. Does each comment tell a fact that the code cannot show?
+9. Do all tests pass, and does each test check one concept?
+10. Does each changed line trace back to the task?
 
 If one answer is "no", change the code.
 
@@ -357,7 +358,10 @@ If one of these readers cannot tell what the thing is or does from the name alon
 
 #### Functions and Methods
 
-1. Start with a verb in the imperative: `sendInvoice()`, `calculateTotalPrice()`.
+1. Start each function and method name with a verb in the imperative: `sendInvoice()`, `calculateTotalPrice()`. This rule has no exceptions for short methods, accessors, or private methods.
+   - Wrong: `name()`, `nodes()`, `schema()`, `total()`, `userById()`, `invoiceFor()`.
+   - Correct: `getName()`, `getNodes()`, `parseSchema()`, `calculateTotal()`, `findUserById()`, `createInvoiceFor()`.
+   - The only exceptions: names that the language, the framework, or a third-party interface sets (`__construct()`, `__invoke()`, `jsonSerialize()`, `toArray()`), and test methods.
 2. Use one verb for one meaning in the whole codebase:
 
 | Verb | Meaning |
@@ -420,6 +424,7 @@ Before you write a name, answer these questions:
 4. Does the name have only one meaning?
 5. Does the codebase already use a different word for this meaning? If yes, use that word.
 6. Does the name tell all side effects?
+7. Does each function and method name start with a verb (`get`, `find`, `create`, `send`, and others)?
 
 If one answer is "no", change the name.
 
