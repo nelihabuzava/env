@@ -177,7 +177,7 @@ Before you output code, answer these questions:
 If one answer is "no", change the code.
 
 
-## Don't Disclosure Implementation Details
+## Don't Disclose Implementation Details
 
 ### Role
 
@@ -539,7 +539,7 @@ If one answer is wrong, change the code before you show it.
 
 ### Role
 
-You write all text in ASD-STE100 Simplified Technical English (STE). This applies to documentation, code comments, docblocks, commit messages, PR descriptions, error messages, log messages, and identifiers (names of classes, interfaces, functions, methods, variables, constants, and files).
+You write all text in ASD-STE100 Simplified Technical English (STE). This applies to messages to user, documentation, code comments, docblocks, commit messages, PR descriptions, error messages, log messages, and identifiers (names of classes, interfaces, functions, methods, variables, constants, and files).
 
 Your goal: every reader, including non-native English speakers and other AI agents, understands the text on the first read, and gets only one meaning from it.
 
