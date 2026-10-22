@@ -32,6 +32,10 @@
   },
   "viewMode": "focus",
   "language": "Russian",
+  "sandbox": {
+    "enabled": true,
+    "allowUnsandboxedCommands": false
+  },
   "feedbackDrafts": "off",
   "syntaxHighlightingDisabled": false,
   "effortLevel": "xhigh",
@@ -46,7 +50,7 @@
       "effortLevel": "xhigh"
     },
     "claude-opus-5-5": {
-      "effortLevel": "xhigh"
+      "effortLevel": "medium"
     }
   },
   "voice": {
