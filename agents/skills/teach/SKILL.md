@@ -2,14 +2,14 @@
 name: teach
 description: Teach the user a new skill or concept, within this workspace.
 disable-model-invocation: true
-argument-hint: "What would you like to learn about?"
+argument-hint: "[in folder: <path>] What would you like to learn about?"
 ---
 
 The user has asked you to teach them something. This is a stateful request - they intend to learn the topic over multiple sessions.
 
 ## Teaching Workspace
 
-Treat the current directory as a teaching workspace. The state of their learning is captured in this directory in several files:
+Treat the **workspace folder** as a teaching workspace. By default, the workspace folder is the current directory. The user can choose a different folder (see [Choosing the Workspace Folder](#choosing-the-workspace-folder)). The state of their learning is captured in the workspace folder in several files. All paths below are relative to it. The `*-FORMAT.md` links are an exception: they are files of this skill, not of the workspace.
 
 - `MISSION.md`: A document capturing the _reason_ the user is interested in the topic. This should be used to ground all teaching. Use the format in [MISSION-FORMAT.md](./MISSION-FORMAT.md).
 - `./reference/*.html`: A directory of reference materials. These are the compressed learnings from the lessons - cheat sheets, reference algorithms, syntax, yoga poses, glossaries. They are the raw units of learning. They should be beautiful documents which print out well, and are designed for quick reference.
@@ -18,6 +18,32 @@ Treat the current directory as a teaching workspace. The state of their learning
 - `./lessons/*.html`: A directory of lessons. A **lesson** is a single, self-contained HTML output that teaches one tightly-scoped thing tied to the mission. This is the primary unit of teaching in this workspace.
 - `./assets/*`: Reusable **components** shared across lessons. See [Assets](#assets).
 - `NOTES.md`: A scratchpad for you to jot down user preferences, or working notes.
+
+### Choosing the Workspace Folder
+
+The user can put the materials in a custom folder. They write the folder before the topic, for example:
+
+- `/teach in folder: ./notes/rust I want to learn Rust`
+- `/teach in folder: /home/me/learning/yoga teach me yoga`
+- `/teach in folder: "./my notes/chess" openings`
+
+Read the request like this:
+
+1. Look for a phrase such as `in folder:`, `folder:`, or `in directory:`. Accept small variations in wording; the intent is what matters.
+2. The path is the text after the phrase, up to the first space. If the path is in quotes, it can contain spaces.
+3. The rest of the text is the topic.
+4. If no folder is given, use the current directory. This keeps the old behavior.
+
+Find the folder like this:
+
+- A relative path (`./a/b`, `a/b`, `../a`) is relative to the current directory.
+- An absolute path (`/a/b`) is used as-is. Expand `~` to the home directory.
+- If the folder does not exist, create it (with its parents) before you write files.
+- If the path points to a file, not a folder, stop and ask the user for a different path.
+
+After that, read and write **every** workspace file in that folder: `MISSION.md`, `NOTES.md`, `lessons/`, `assets/`, and the others. Do not write learning files into the current directory. Use the absolute path of the folder when you open a lesson for the user. Keep the links between lessons and assets relative, so the folder still works if the user moves it.
+
+Tell the user the folder you use in one line, so they can check it. Learning continues over many sessions, so also tell them how to come back: run `/teach in folder: <same path> ...` again, or run `/teach` from inside that folder.
 
 ## Philosophy
 
