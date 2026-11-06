@@ -59,5 +59,6 @@
   "showThinkingSummaries": false,
   "skipWorkflowUsageWarning": true,
   "theme": "light",
-  "voiceEnabled": true
+  "voiceEnabled": true,
+  "outputStyle": "Explanatory"
 }

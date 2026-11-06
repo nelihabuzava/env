@@ -1,0 +1,57 @@
+{
+  "skill_name": "explain",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "/explain how does HTTPS keep my password safe when I log in to a website?",
+      "expected_output": "Short plain answer, a text diagram of browser-to-server with a lock, an everyday comparison, a concrete example, a few key words.",
+      "files": [],
+      "assertions": [
+        "Has a text diagram in a code block",
+        "Diagrams are at most 60 columns wide",
+        "Prose (outside code and tables) is at most 200 words",
+        "Average sentence is at most 15 words",
+        "Opens with a direct answer of 1-2 sentences",
+        "Has an everyday comparison ('like ...')",
+        "Has no school, child, or age references",
+        "Comparison is 1 sentence of at most 25 words",
+        "Names encryption or a lock"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "explain like I'm 15: what is GraphQLOperation in src/KnowledgeGraph/SharedKernel/Domain/Entity/GraphQL/GraphQLOperation.php and why does it exist?",
+      "expected_output": "Reads the real file first, then explains with the real class and field names, a diagram of where it sits, and a tiny example.",
+      "files": [],
+      "assertions": [
+        "Has a text diagram in a code block",
+        "Diagrams are at most 60 columns wide",
+        "Prose (outside code and tables) is at most 200 words",
+        "Average sentence is at most 15 words",
+        "Opens with a direct answer of 1-2 sentences",
+        "Has an everyday comparison ('like ...')",
+        "Has no school, child, or age references",
+        "Comparison is 1 sentence of at most 25 words",
+        "Uses at least 3 real names from the PHP file"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "ELI5 compound interest pls. everyone says start saving early but i dont get why it matters so much",
+      "expected_output": "Plain answer with real numbers, a growth chart from text characters, an everyday comparison, and the 'start early' point made concrete.",
+      "files": [],
+      "assertions": [
+        "Has a text diagram in a code block",
+        "Diagrams are at most 60 columns wide",
+        "Prose (outside code and tables) is at most 200 words",
+        "Average sentence is at most 15 words",
+        "Opens with a direct answer of 1-2 sentences",
+        "Has an everyday comparison ('like ...')",
+        "Has no school, child, or age references",
+        "Comparison is 1 sentence of at most 25 words",
+        "Uses at least 5 concrete numbers",
+        "Has a bar chart from block characters"
+      ]
+    }
+  ]
+}
