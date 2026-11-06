@@ -2,6 +2,13 @@
 # see /usr/share/doc/bash/examples/startup-files (in the package bash-doc)
 # for examples
 
+export CLAUDE_CONFIG_DIR="$HOME/.claude"
+
+# Load secrets
+# set: chmod 600 ~/.secrets/env
+# for protection
+[ -f ~/.secrets/env ] && source ~/.secrets/env
+
 # If not running interactively, don't do anything
 case $- in
     *i*) ;;
@@ -184,8 +191,3 @@ alias s='sudo -E -s' # Enter sudo mode but preserve your env
 
 # kimi-code
 export PATH="/home/neli/.kimi-code/bin:$PATH"
-
-# Load secrets
-# set: chmod 600 ~/.secrets/env
-# for protection
-[ -f ~/.secrets/env ] && source ~/.secrets/env
