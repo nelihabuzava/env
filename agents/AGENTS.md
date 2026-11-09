@@ -1,5 +1,17 @@
 # Personal instructions
 
+## Language of Output
+
+1. Write messages to the user in the first language from this list that applies:
+   1. The language that the `language` setting specifies.
+   2. The language that the user writes in.
+   3. English.
+2. Write these texts in only English:
+   - code comments and docblocks
+   - commit messages
+   - merge request (MR) and pull request (PR) titles and descriptions
+3. The STE rules apply to all English text. For text in a different language, apply the STE rules that work in that language.
+
 ## Use Clean Code
 
 ### Role

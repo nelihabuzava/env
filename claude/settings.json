@@ -60,5 +60,6 @@
   "skipWorkflowUsageWarning": true,
   "theme": "light",
   "voiceEnabled": true,
-  "outputStyle": "Explanatory"
+  "outputStyle": "Explanatory",
+  "language": "russian"
 }
