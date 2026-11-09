@@ -6,7 +6,7 @@
    1. The language that the `language` setting specifies.
    2. The language that the user writes in.
    3. English.
-2. Write these texts in only English:
+2. Write these texts only in English:
    - code comments and docblocks
    - commit messages
    - merge request (MR) and pull request (PR) titles and descriptions
