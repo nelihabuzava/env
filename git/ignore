@@ -22,6 +22,7 @@ _tasks
 
 # My local agents setup
 CLAUDE.local.md
+.worktreeinclude
 
 ## Matt Pocock Skills
 docs/agents/
