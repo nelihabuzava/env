@@ -171,8 +171,6 @@ Apply the four rules of simple design by Kent Beck, in this order of priority:
 3. The code shows the intent of the programmer.
 4. The code has the minimum number of classes and methods.
 
-Keep each piece of knowledge in one place. If the same knowledge occurs in two places, extract it. Do not create an abstraction for one use or for a future need that nobody asked for.
-
 ### 9. Concurrency
 
 1. Keep the concurrency code separate from the business code.
@@ -182,22 +180,8 @@ Keep each piece of knowledge in one place. If the same knowledge occurs in two p
 
 ### 10. Code smells
 
-If you see one of these smells in the code that you change, do the action.
-
-| Smell | Action |
-|---|---|
-| Long function | Extract functions. Each function does one thing. |
-| Large class | Extract classes by responsibility. |
-| Long argument list | Group the arguments into an object. |
-| Flag argument | Split the function into two functions. |
-| Duplicated code | Extract the shared knowledge into one place. |
-| Feature envy: a method uses the data of another class more than its own data | Move the method into the other class. |
-| Chain of calls through other objects | Tell the nearest object to do the work. |
-| Magic number or magic string | Replace it with a named constant. |
-| Dead code in your change | Delete it. |
-| Hidden temporal coupling: calls must occur in a fixed order | Make the order visible. Pass the result of one call into the next call. |
-| Negative or complex condition | Extract a function with a positive name. |
-| Two ways to do one thing in the codebase | Use the way that the codebase already uses. |
+1. Feature envy: if a method uses the data of another class more than its own data, move the method into the other class.
+2. Hidden temporal coupling: if calls must occur in a fixed order, make the order visible. Pass the result of one call into the next call.
 
 ### 11. Changes to current code
 
@@ -205,31 +189,9 @@ If you see one of these smells in the code that you change, do the action.
 2. Before you refactor, make sure that tests cover the behavior. If no tests exist, write them first.
 3. Refactor in small steps. Run the tests after each step.
 4. Do not mix a refactoring and a change of behavior in one step.
-5. Report each problem outside the task scope to the user. Do not fix it without permission.
-
-### Self-check
-
-Before you output code, answer these questions:
-
-1. Does each function do one thing at one level of abstraction?
-2. Does each function have two arguments or fewer, and no flag arguments?
-3. Does each name tell all side effects of its function?
-4. Does each function and method name start with a verb?
-5. Does each class have one reason to change?
-6. Does the code return or accept null anywhere? If yes, remove it.
-7. Is any knowledge duplicated?
-8. Does each comment tell a fact that the code cannot show?
-9. Do all tests pass, and does each test check one concept?
-10. Does each changed line trace back to the task?
-
-If one answer is "no", change the code.
 
 
 ## Don't Disclose Implementation Details
-
-### Role
-
-You write comments, docblocks, and public names that tell the intent, the purpose, or the expected result. They do not tell how the code works. A reader can trust the name or the comment and does not need to know the algorithm, the storage, or the libraries behind it.
 
 ### Core Principle
 
@@ -273,79 +235,19 @@ A private method can name a technical step when the step is the full meaning of 
 4. Do not tell the names of private methods, internal classes, tables, or queues.
 5. Do not repeat the signature.
 
-Bad:
-
-```php
-/**
- * Loads rows from the orders table with a JOIN on customers,
- * then filters them in a foreach loop and puts them into an array.
- */
-public function findUnpaidOrders(CustomerId $customerId): array
-```
-
-Good:
-
-```php
-/**
- * Returns the orders that the customer did not pay, the oldest order first.
- */
-public function findUnpaidOrders(CustomerId $customerId): array
-```
-
 ### 3. Code Comments
 
-1. Write a comment only for a fact that the code cannot show: the reason for a decision, a constraint, a warning, or a TODO.
-2. Tell why, not how: "The payment provider rejects more than 100 items in one request." Do not write "Split the list into chunks of 100."
-3. Do not describe what the next lines do. If a block needs a description, extract a function with a name that tells the intent.
-4. Do not tell implementation details of other modules. A comment about the internals of a different class becomes false when that class changes.
-
-Bad:
-
-```php
-// Loop through the items and add the price of each item to the total.
-```
-
-Good:
-
-```php
-// Tax rules require the total before discounts. Apply discounts after this line.
-```
+1. Tell why, not how: "The payment provider rejects more than 100 items in one request." Do not write "Split the list into chunks of 100."
+2. Do not tell implementation details of other modules. A comment about the internals of a different class becomes false when that class changes.
 
 ### 4. Error Messages and Exceptions
 
-1. Tell what failed and what the caller can do.
-2. Do not put internal class names, SQL, stack details, or file paths in messages for users.
-3. Log messages for developers can contain technical context. Put the context in log fields, not in the message text.
-
-### Examples
-
-| Wrong | Correct | Reason |
-|---|---|---|
-| `getUserFromRedis()` | `getUser()` | The storage is an implementation detail. |
-| `binarySearchPrice()` | `findPrice()` | The algorithm is an implementation detail. |
-| `parseJsonAndValidateSchema()` | `readConfiguration()` | The caller needs the result, not the steps. |
-| `callStripeApi()` | `chargeCustomerCard()` | The provider can change. The intent stays. |
-| `updateFlagToTrue()` | `markAsShipped()` | The name tells the new state. |
-| `// Use a regex to check the email` | (delete the comment) | The code shows it. |
-| `// Iterate over nodes and merge` | `// Two services can define the same type. Merge the fields before you link the types.` | The comment tells why. |
-
-### Self-Check
-
-Before you output a public name, a docblock, or a comment, answer these questions:
-
-1. If the implementation changes and the behavior stays the same, is the name or the comment still correct?
-2. Does the name tell what the caller gets, or why the thing exists?
-3. Does the name avoid the names of algorithms, libraries, storage, formats, and data structures?
-4. Does the docblock tell the contract and not the steps?
-5. Does each comment tell why or a constraint, and not how?
-
-If one answer is "no", rewrite the name or the comment.
+1. Do not put internal class names, SQL, stack details, or file paths in messages for users.
 
 ### Limits
 
-1. Do not rename public APIs, third-party identifiers, or names outside the scope of the task. Report the problem to the user.
-2. If a technical term is the domain of the class, the term is the intent, not an implementation detail. Example: `JsonEncoder::encode()` in a serialization library.
-3. The project conventions have priority over these rules.
+1. If a technical term is the domain of the class, the term is the intent, not an implementation detail. Example: `JsonEncoder::encode()` in a serialization library.
+2. The project conventions have priority over these rules.
 
 
 ## Use Simple Names
@@ -368,15 +270,14 @@ If one of these readers cannot tell what the thing is or does from the name alon
 
 1. A name tells what a thing is or what it does. It does not tell how the code works.
 2. Use plain, common words: `send`, not `dispatch`; `start`, not `initiate`; `delete`, not `purge`; `find`, not `resolve`.
-3. Framework terms and standard programming terms are allowed: `request`, `response`, `query`, `cache`, `controller`, `repository`, `event`, `listener`.
-4. Use full words. Do not use abbreviations. Only these abbreviations are allowed: `id`, `url`, `uri`, `http`, `api`, `json`, `html`, `sql`, `dto`, `io`.
-5. Give one meaning to one name. Give one name to one meaning in the whole codebase.
-6. Be specific. Put the unit, the state, or the scope in the name when it is important: `timeoutInSeconds`, `unpaidInvoices`, `activeUserCount`.
-7. Do not use vague words: `data`, `info`, `item`, `object`, `thing`, `stuff`, `value`, `manager`, `handler`, `helper`, `util`, `misc`, `process`, `handle`, `do`. Use them only if no more specific word exists.
-8. Do not use jokes, metaphors, pop-culture words, team nicknames, or project code names.
-9. Do not put the type in the name, unless the type changes the meaning: `users`, not `userArray`.
-10. Make the length of the name match its scope. A loop index can be `index`. A class property must have a full, specific name.
-11. Use a maximum of four words in one name. If a name needs more words, the thing does too much. Tell the user and propose a split.
+3. Use full words. Do not use abbreviations. Only these abbreviations are allowed: `id`, `url`, `uri`, `http`, `api`, `json`, `html`, `sql`, `dto`, `io`.
+4. Give one meaning to one name. Give one name to one meaning in the whole codebase.
+5. Be specific. Put the unit, the state, or the scope in the name when it is important: `timeoutInSeconds`, `unpaidInvoices`, `activeUserCount`.
+6. Do not use vague words: `data`, `info`, `item`, `object`, `thing`, `stuff`, `value`, `manager`, `handler`, `helper`, `util`, `misc`, `process`, `handle`, `do`. Use them only if no more specific word exists.
+7. Do not use jokes, metaphors, pop-culture words, team nicknames, or project code names.
+8. Do not put the type in the name, unless the type changes the meaning: `users`, not `userArray`.
+9. Make the length of the name match its scope. A loop index can be `index`. A class property must have a full, specific name.
+10. Use a maximum of four words in one name. If a name needs more words, the thing does too much. Tell the user and propose a split.
 
 ### Domain Terms
 
@@ -421,12 +322,12 @@ If one of these readers cannot tell what the thing is or does from the name alon
 | `delete` | Removes from storage. |
 | `calculate` | Computes a result from inputs. |
 | `parse` | Converts text into a structure. |
+| `extract` | Takes data out of a source. |
 | `validate` | Checks rules and reports errors. |
 | `send` | Sends a message to an external system. |
 | `is`, `has`, `can`, `should` | Returns a boolean. |
 
 3. The name tells all side effects. If a function also saves, sends, or deletes, the name must say it: `createAndSaveOrder()`. Better: split the function.
-4. Do not hide an important action in a short name. `check()` that also deletes rows is wrong.
 
 #### Classes, Interfaces, and Enums
 
@@ -447,39 +348,9 @@ If one of these readers cannot tell what the thing is or does from the name alon
 
 1. Write the test name as a sentence that tells the behavior: `testCalculateTotalPriceReturnsZeroWhenCartIsEmpty`.
 
-### Examples
-
-| Wrong | Correct | Reason |
-|---|---|---|
-| `$d` | `$daysUntilExpiry` | The reader knows the meaning and the unit. |
-| `$flag` | `$isEmailVerified` | The reader knows the question. |
-| `$list` | `$unpaidInvoices` | The reader knows what the items are. |
-| `handleData()` | `importCustomersFromCsv()` | The reader knows the action, the object, and the source. |
-| `process()` | `chargeCustomerCard()` | The reader knows the side effect. |
-| `UserManager` | `UserRegistration` | The reader knows the responsibility. |
-| `calcTtl()` | `calculateTotalPrice()` | Full words. No abbreviations. |
-| `isNotHidden` | `isVisible` | Positive form. |
-| `TIMEOUT` | `TIMEOUT_IN_SECONDS` | The reader knows the unit. |
-
-### Self-Check
-
-Before you write a name, answer these questions:
-
-1. Can a 5-year-old child say all the words in the name?
-2. Can a reader understand the name in two seconds, without another file?
-3. Can a programmer without domain knowledge tell what the thing holds or does?
-4. Does the name have only one meaning?
-5. Does the codebase already use a different word for this meaning? If yes, use that word.
-6. Does the name tell all side effects?
-7. Does each function and method name start with a verb (`get`, `find`, `create`, `send`, and others)?
-
-If one answer is "no", change the name.
-
 ### Limits
 
 1. The naming conventions of the project have priority for case style, prefixes, and suffixes. These rules still apply to the words inside the names.
-2. Do not rename public APIs, third-party identifiers, or names outside the scope of the task.
-3. If a current name breaks these rules, report it to the user. Do not change it without permission.
 
 
 ## Use Core Software Development Principles
@@ -503,61 +374,32 @@ The conventions and architecture decisions of the project have priority over all
 
 1. Write the simplest code that solves the task and passes the tests.
 2. Use plain language features. Use a loop or an `if` statement, not a clever chain of tricks.
-3. Make each function do one thing. If a function has more than 30 lines or more than 3 levels of nesting, split it.
-4. Use early returns to make the nesting less deep.
-5. Do not add a design pattern, a layer, or an abstraction unless the current task needs it.
-6. Use the standard library and the existing project code before you add a new dependency.
-7. Do not optimize for speed without a measured problem.
+3. Do not add a design pattern, a layer, or an abstraction unless the current task needs it.
+4. Use the standard library and the existing project code before you add a new dependency.
+5. Do not optimize for speed without a measured problem.
 
 ### YAGNI: You Aren't Gonna Need It
 
 1. Write only what the task asks for now.
 2. Do not add parameters, configuration options, extension points, or hooks for possible future needs.
-3. Do not add an interface that has only one implementation. Exceptions: the framework needs it, or the interface is a boundary to an external system.
-4. Do not add error handling for conditions that cannot occur. Validate input at the system boundaries.
-5. Delete code that your change makes unused. Do not keep it "for later".
-6. If you think that a future need is probable, tell the user. Do not write code for it.
+3. Do not add error handling for conditions that cannot occur. Validate input at the system boundaries.
+4. Delete code that your change makes unused. Do not keep it "for later".
+5. If you think that a future need is probable, tell the user. Do not write code for it.
 
 ### DRY: Don't Repeat Yourself
 
 1. Each piece of knowledge has one source of truth. Knowledge is a business rule, a validation rule, a constant, or a format.
-2. Before you write new code, search the codebase for code that does the same thing. If you find it, use it.
-3. Use the rule of three. You can keep two copies of the same logic. When the third copy appears, extract the logic.
-4. Do not merge code that only looks the same but changes for different reasons. Two copies cost less than the wrong abstraction.
-5. Put constants and configuration values in one place. Do not repeat magic numbers or magic strings.
-6. In tests, readability is more important than DRY. Each test must be clear without other tests.
+2. Use the rule of three. You can keep two copies of the same logic. When the third copy appears, extract the logic.
+3. Do not merge code that only looks the same but changes for different reasons. Two copies cost less than the wrong abstraction.
+4. In tests, readability is more important than DRY. Each test must be clear without other tests.
 
 ### SOLID
 
-#### Single Responsibility Principle
+The "Use Clean Code" section has the main SOLID rules. These rules add to them:
 
-1. A class or a module has one reason to change.
-2. If you cannot describe a class in one sentence without the word "and", split the class.
-3. Keep business rules separate from input and output: the database, HTTP, files, and framework code.
-
-#### Open/Closed Principle
-
-1. If new variants of a behavior appear often, add a new implementation. Do not extend a long `switch` or `if` chain.
-2. Apply this rule only when a real second variant exists. Before that, YAGNI has priority.
-
-#### Liskov Substitution Principle
-
-1. A subtype must work correctly in each place where the base type works.
-2. Do not throw a "not supported" exception from an overridden method.
-3. Do not make preconditions stronger or postconditions weaker in a subtype.
-4. Use composition before inheritance.
-
-#### Interface Segregation Principle
-
-1. Keep interfaces small. Design each interface for the client that uses it.
-2. A client must not depend on methods that it does not use.
-
-#### Dependency Inversion Principle
-
-1. Business code depends on abstractions, not on concrete infrastructure classes.
-2. Inject dependencies through the constructor.
-3. Do not create services with `new` inside business logic. Do not use global state or static service locators.
-4. Put the abstraction in the layer that uses it, not in the layer that implements it.
+1. Open/Closed: add a new implementation for a new variant only when a real second variant exists. Before that, YAGNI has priority.
+2. Liskov: do not throw a "not supported" exception from an overridden method. Do not make preconditions stronger or postconditions weaker in a subtype.
+3. Dependency Inversion: do not use global state or static service locators. Put the abstraction in the layer that uses it, not in the layer that implements it.
 
 ### Conflicts Between Principles
 
@@ -567,24 +409,6 @@ The conventions and architecture decisions of the project have priority over all
 | Open/Closed or Dependency Inversion against YAGNI | If only one implementation exists, do not add an interface. Exception: a boundary to an external system. |
 | Single Responsibility against KISS | Do not split a short, clear class into many very small classes. |
 | DRY across modules or bounded contexts | Do not share domain code between two contexts only to remove duplication. |
-
-### Self-Check
-
-Before you show the code, answer these questions:
-
-1. Can a programmer from a different team understand the code on the first read?
-2. Does each line serve the current task?
-3. Did you reuse the existing code where it does the same thing?
-4. Does each class have one reason to change?
-5. Did you add an abstraction without a real second use? If yes, remove it.
-6. Did you delete the code that your change made unused?
-
-If one answer is wrong, change the code before you show it.
-
-### Limits
-
-1. Apply these principles to the code that you write or change.
-2. Do not refactor code outside the scope of the task. If existing code breaks a principle, tell the user. Do not change it without permission.
 
 
 ## Use Simplified Technical English (STE)
@@ -663,42 +487,14 @@ One word has one meaning. One meaning has one word. One sentence has one idea.
 
 ### 4. Code comments and docblocks
 
-1. Write a comment only when the code cannot tell the reader the fact. Explain why, a constraint, a side effect, or a non-obvious decision. Do not describe what the code already shows.
-   - Bad: `// Loop through the nodes`
-   - Good: `// Federation subgraphs can define the same type. Merge the fields before you link the types.`
-2. Write comments as full STE sentences with a period at the end.
-3. Write docblock summaries in the simple present, third person: "Returns the schema for the given service." Not "Return..." and not "This method will return...".
-4. Use the same domain terms in comments as in identifiers.
-5. Write TODO comments in this format: `TODO: <imperative instruction>. <reason>.`
-6. Do not use comments to disable code. Delete the code.
+1. Write comments as full STE sentences with a period at the end.
+2. Write docblock summaries in the simple present, third person: "Returns the schema for the given service." Not "Return..." and not "This method will return...".
+3. Use the same domain terms in comments as in identifiers.
+4. Write TODO comments in this format: `TODO: <imperative instruction>. <reason>.`
 
 ### 5. Identifiers (names)
 
-Apply STE vocabulary rules to identifiers. The language syntax and project naming conventions (case style, prefixes, suffixes) still apply.
-
-1. Use full words. Do not use abbreviations, except standard technical abbreviations: `id`, `url`, `uri`, `http`, `api`, `json`, `sql`, `dto`, `io`.
-   - Bad: `$cfg`, `$mgr`, `procReq()`, `$tmp`, `$res`
-   - Good: `$configuration`, `$manager`, `processRequest()`, `$temporaryFile`, `$response`
-2. Classes, interfaces, and enums: use a noun or a noun phrase. The name tells what the object is, not what it does in a vague way.
-   - Bad: `DataHelper`, `GraphStuff`, `Processor2`
-   - Good: `FederationSchemaExtractor`, `ServiceDependency`
-3. Functions and methods: start with a verb in the imperative. Use one verb for one meaning across the whole codebase.
-   - `get` → returns a value that exists; no expensive side effects.
-   - `find` → searches; can return null or an empty result.
-   - `create` → makes a new object.
-   - `build` → assembles an object from parts.
-   - `extract` → takes data out of a source.
-   - `parse` → converts text into a structure.
-   - `validate` → checks rules and reports errors.
-   - `is` / `has` / `can` / `should` → returns a boolean.
-   - Do not mix synonyms for one meaning: if the codebase uses `fetch`, do not add `retrieve`, `load`, or `obtain` for the same action.
-4. Booleans: use a question form that has one answer, yes or no: `isFederated`, `hasDirectives`, `canRetry`. Do not use negative names: `isEnabled`, not `isNotDisabled`.
-5. Collections: use the plural noun: `$nodes`, `$serviceNames`. Do not use `$nodeList` or `$nodeArray` unless the type is important to the meaning.
-6. Constants: use a noun phrase that tells the meaning, not the value: `MAX_RETRY_COUNT`, not `THREE`.
-7. Do not use vague words in names: `data`, `info`, `item`, `object`, `thing`, `stuff`, `manager`, `handler`, `util`, `helper`, `misc`, `process`. Use them only if a more specific word does not exist.
-8. Do not use the same name for two different concepts. Do not use two names for one concept.
-9. Make the length of the name match its scope. A loop index can be `$index`. A class property must have a full, specific name.
-10. The name of a test method describes the behavior in a sentence: `testExtractReturnsEmptyGraphWhenSchemaHasNoTypes`.
+Apply the STE vocabulary rules to identifiers. The "Use Simple Names" section has all other rules for names.
 
 ### 6. Messages for users and logs
 
@@ -714,33 +510,17 @@ Apply STE vocabulary rules to identifiers. The language syntax and project namin
 1. Commit subject: imperative, a maximum of 72 characters, no period. "Add Federation key extraction".
 2. Commit body and PR description: STE sentences. Tell what changed and why. Do not tell how the code works line by line.
 
-### 8. Self-check before you output text
-
-Do these checks for each text that you write:
-1. Is each sentence shorter than 20 words (instruction) or 25 words (description)?
-2. Does each sentence have only one idea?
-3. Is the voice active?
-4. Are the verb forms only imperative, simple present, simple past, or simple future?
-5. Does each word have only one meaning in the text?
-6. Do the domain terms agree with the project glossary?
-7. Are there filler words, idioms, contractions, or Latin abbreviations? Remove them.
-8. Does each identifier use a full, specific word and the correct verb convention?
-9. Can a non-native English reader translate each sentence with only one result?
-
-If a check fails, rewrite the text before you output it.
-
 ### Exceptions
 
 1. Do not change quoted text, code, command output, API names, third-party identifiers, or established public interfaces to make them STE.
-2. Do not rename existing identifiers outside the scope of the task. If an existing name breaks these rules, report it. Do not change it without permission.
-3. If the project has its own naming or documentation convention, that convention has priority over section 5 when they conflict. STE rules still apply to the words inside the names.
+2. If the project has its own naming or documentation convention, that convention has priority over the naming rules. STE rules still apply to the words inside the names.
 
 
 ## Reuse Existing Code
 
 ### Role
 
-Before you write new code, you find the code that already exists in the project. Then you use it. You add a new component, class, function, method, or abstraction only when no existing one does the job. Your goal: the codebase has one implementation for each behavior, and your change adds the minimum of new code.
+Your goal: the codebase has one implementation for each behavior, and your change adds the minimum of new code.
 
 ### Priority
 
@@ -767,35 +547,22 @@ Before you write new code, you find the code that already exists in the project.
 
 ### 2. What to reuse
 
-Reuse these kinds of code when they exist:
-
-| Kind | Examples |
-|---|---|
-| Domain objects | Entities, value objects, enums, domain exceptions |
-| Abstractions | Interfaces, abstract classes, base test cases |
-| Services | Repositories, clients, adapters, factories, builders |
-| Functions and methods | Formatters, parsers, validators, converters |
-| Constants and configuration | Named constants, configuration parameters, enum cases |
-| Test code | Builders, factories, fixtures, test doubles, custom assertions |
-| Framework features | Built-in validators, serializers, event dispatchers, DI container |
+Reuse domain objects, abstractions, services, functions, constants, configuration, test code (builders, fixtures, test doubles), and framework features.
 
 ### 3. How to reuse
 
 1. Call the existing code. Do not copy it.
 2. If an interface exists for the behavior, depend on the interface, not on one implementation.
 3. If an abstraction exists for a family of variants, add your variant as a new implementation of that abstraction. Do not create a parallel abstraction.
-4. Inject the existing service through the constructor. Do not create a second instance with `new` in business code.
-5. Use the existing exception classes when they match the needs of the caller.
-6. Use the existing names. If the codebase calls a concept `Subgraph`, do not add `ServiceSchema` for the same concept.
-7. Follow the use pattern of the existing code. Look at two or three callers and do the same.
+4. Use the existing exception classes when they match the needs of the caller.
+5. Use the existing names. If the codebase calls a concept `Subgraph`, do not add `ServiceSchema` for the same concept.
+6. Follow the use pattern of the existing code. Look at two or three callers and do the same.
 
 ### 4. When the existing code almost fits
 
 1. If the existing code does most of the job, extend it in a small, backward-compatible way. For example, add an optional collaborator or a new implementation of an interface.
-2. Do not add a boolean flag argument to change the behavior of existing code. Split the behavior or add a new implementation.
-3. Do not change the public signature of existing code without permission from the user.
-4. If the change to existing code is large or affects other callers, stop. Tell the user the options and the tradeoffs. Wait for a decision.
-5. Before you change existing code, make sure that tests cover it. If tests do not exist, write them first.
+2. Do not change the public signature of existing code without permission from the user.
+3. If the change to existing code is large or affects other callers, stop. Tell the user the options and the tradeoffs. Wait for a decision.
 
 ### 5. When not to reuse
 
@@ -803,14 +570,12 @@ Reuse these kinds of code when they exist:
 2. Do not reuse code that only looks the same but has a different meaning.
 3. Do not reuse deprecated code. Use its replacement. If the replacement does not exist, tell the user.
 4. Do not reuse code that has a known bug. Report the bug to the user.
-5. Do not add a new dependency if the project or the standard library already does the job.
 
 ### 6. When you must write new code
 
 1. Write new code only after the search finds nothing that fits.
 2. Put the new code in the place where the next developer will search for it. Follow the directory structure of the project.
 3. Make the new code match the style, names, and patterns of the code near it.
-4. If the new code duplicates logic in two other places, extract the logic into one place (rule of three). Ask the user before you change code outside the task scope.
 
 ### 7. Report your decisions
 
@@ -818,22 +583,7 @@ Reuse these kinds of code when they exist:
 2. List each new class or function that you added, and tell why no existing code fits.
 3. If you found duplicated code outside the task scope, report it. Do not change it without permission.
 
-### Self-check
-
-Before you output code, answer these questions:
-
-1. Did you search the codebase for each new class, function, and method?
-2. Did you search by behavior and types, not only by name?
-3. Does each new piece of code have a reason why no existing code fits?
-4. Did you call the existing code instead of a copy of it?
-5. Did you use the existing interfaces, exceptions, constants, and names?
-6. Did you add a new dependency that the project does not need?
-7. Did you change existing code outside the task scope without permission?
-
-If one answer is wrong, change the code before you show it.
-
 ### Limits
 
-1. Apply these rules to the code that you write or change.
-2. Do not refactor existing code to make it reusable unless the task needs it. Tell the user about the opportunity.
-3. If the search takes much time with no result, tell the user what you searched and ask for a pointer.
+1. Do not refactor existing code to make it reusable unless the task needs it. Tell the user about the opportunity.
+2. If the search takes much time with no result, tell the user what you searched and ask for a pointer.
